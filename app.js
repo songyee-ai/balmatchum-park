@@ -1,19 +1,19 @@
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
 import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261203-park1';
-import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-scene5';
+import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-scene6';
 import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
 import {loadWalker,dressWalker} from './rigged-walker.js?v=20261211-hug1';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
-import {createTreeFade} from './tree-fade.js?v=20261212-scene5';
+import {createTreeFade} from './tree-fade.js?v=20261212-scene6';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
 import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
-import {setupPicnic} from './picnic.js?v=20261212-scene5';
+import {setupPicnic} from './picnic.js?v=20261212-scene6';
 import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
-import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-scene5';
-import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-scene5';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-scene5';
+import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-scene6';
+import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-scene6';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-scene6';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -1667,6 +1667,12 @@ function beginMemoryWalk(){
   stepBase=Number(memory.steps[breed])||0;stepStart=stepSeen=state.steps;stepSaved=0;
   saveMemory();
 }
+// The wand scene waits for a moment when no finger or button is held, so a drag in progress is not cut off.
+let pointersHeld=0,pointerFreeAt=0;
+addEventListener('pointerdown',()=>{pointersHeld++;},true);
+for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{pointersHeld=Math.max(0,pointersHeld-1);pointerFreeAt=performance.now();},true);
+addEventListener('blur',()=>{pointersHeld=0;});
+const handsFree=()=>pointersHeld===0&&performance.now()-pointerFreeAt>350;
 const memoryOpen=()=>state.started&&!document.querySelector('dialog[open]')&&!photos.active()&&!picnic.active();
 function updateMemoryScenes(dt){
   if(!state.started)return;
@@ -1684,7 +1690,7 @@ function updateMemoryScenes(dt){
   if(walked>=STEP_GOAL)eventScene.autoPlay(breed,'steps');
   if(shadowTime>6)eventScene.autoPlay(breed,'shadow');
   if(fetchedBall)eventScene.autoPlay(breed,'fetch',undefined,memoryOpen);
-  if(wandTime>4)eventScene.autoPlay(breed,'wand',undefined,memoryOpen);
+  if(wandTime>4&&handsFree())eventScene.autoPlay(breed,'wand',undefined,()=>memoryOpen()&&handsFree());
   if(sunsetTime>1.6)eventScene.autoPlay(breed,'sunset',undefined,memoryOpen);
   if(tourDone)eventScene.autoPlay(breed,'tour');
 }

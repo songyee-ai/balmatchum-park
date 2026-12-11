@@ -83,6 +83,9 @@ function writeStorage(key, value) {
 }
 
 const STILL_WAIT = 1500, PLAY_TIME = 6000, CONTINUE_TIME = 3000, TYPE_STEP = 30;
+// A tap already on its way when the scene appears must not close it straight away.
+export const BACKDROP_GUARD = 900;
+export const backdropCloses = (openedAt, now) => now - openedAt >= BACKDROP_GUARD;
 
 export function createEventScene({ reducedMotion, breedName, getName, canOpen }) {
   const $ = id => document.getElementById(id);
@@ -95,7 +98,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
   let seen = parseSeen(readStorage(SEEN_KEY));
   let enabled = readStorage(ENABLED_KEY) !== '0';
   let phase = 'idle', returnFocus = null, video = null, fromAlbum = false, replayInfo = null;
-  let typeTimer = 0, playTimer = 0, closeTimer = 0;
+  let typeTimer = 0, playTimer = 0, closeTimer = 0, openedAt = 0;
 
   toggle.checked = enabled;
   toggle.addEventListener('change', () => {
@@ -157,6 +160,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
 
   function show(shot, name) {
     phase = 'open';
+    openedAt = performance.now();
     returnFocus = document.activeElement;
     fromAlbum = album.open;
     (fromAlbum ? album : home).append(root);
@@ -272,7 +276,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
 
   skip.addEventListener('click', close);
   proceed.addEventListener('click', close);
-  root.addEventListener('click', event => { if (!panel.contains(event.target)) close(); });
+  root.addEventListener('click', event => { if (!panel.contains(event.target) && backdropCloses(openedAt, performance.now())) close(); });
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.preventDefault();
