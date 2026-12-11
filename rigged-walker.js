@@ -65,7 +65,7 @@ export function dressWalker(person,gltf){
   const dummy=()=>new THREE.Object3D();
   const legs=[dummy(),dummy()],knees=[dummy(),dummy()],head=dummy();    // index 0 is the walker's right leg, as before
   const arms=[-1,1].map(side=>{const hand=dummy();hand.position.set(side*wristRest.x,wristRest.y,wristRest.z);return {upper:dummy(),fore:dummy(),elbow:dummy(),hand,side,wrist:hand.position.clone(),reach:0};});
-  let seatBlend=0,crouch=0,wantCrouch=0,clock=0,still=0,gazeYaw=0,gazePitch=0;
+  const wantTilt=[0,0],tilted=[0,0];let seatBlend=0,crouch=0,wantCrouch=0,clock=0,still=0,gazeYaw=0,gazePitch=0;
   const gazePoint=new THREE.Vector3(),neckPoint=new THREE.Vector3();
   const stride=[0,0],bend=[0,0],headTurn=new THREE.Quaternion(),euler=new THREE.Euler();
   const shoulderPoint=new THREE.Vector3(),rootTurn=new THREE.Quaternion(),parentTurn=new THREE.Quaternion(),upperTurn=new THREE.Quaternion(),foreTurn=new THREE.Quaternion(),arc=new THREE.Quaternion(),direction=new THREE.Vector3(),carried=new THREE.Vector3();
@@ -88,6 +88,8 @@ export function dressWalker(person,gltf){
     face(name){mood=name;},
     // Asked by the photo poses: squat this far down (kneeling beside the companion).
     squat(depth){wantCrouch=THREE.MathUtils.clamp(depth,0,person.metrics.crouch);},
+    // Asked by the photo poses on a bench: lean the upper body only, so the seated legs stay on the seat.
+    tilt(forward,side){wantTilt[0]=forward;wantTilt[1]=side;},
     lower(shortfall){wantCrouch=THREE.MathUtils.clamp(crouch+shortfall,0,person.metrics.crouch);},
     // Legs, body and head. Called before the arms are solved, so the shoulders are where the arms will start.
     // gaze: a point in the world to look at (the companion's head), or null to look ahead.
@@ -123,7 +125,8 @@ export function dressWalker(person,gltf){
       // Standing still, the walker breathes and shifts its weight a little instead of freezing.
       const breath=Math.sin(clock*1.7)*.012*still,shift=Math.sin(clock*.45)*.018*still*(1-seatBlend);
       turn('hips',about(Z,shift));
-      turn('chest',about(Y,twist).multiply(about(X,lean+breath)).multiply(about(Z,-shift*1.4)));
+      tilted[0]=THREE.MathUtils.lerp(tilted[0],wantTilt[0],dt>=1?1:ease);tilted[1]=THREE.MathUtils.lerp(tilted[1],wantTilt[1],dt>=1?1:ease);wantTilt[0]=wantTilt[1]=0;
+      turn('chest',about(Y,twist).multiply(about(X,lean+breath+tilted[0])).multiply(about(Z,tilted[1]-shift*1.4)));
       // The head turns towards the companion, as far as a neck comfortably goes.
       let yaw=0,pitch=0;
       if(gaze){

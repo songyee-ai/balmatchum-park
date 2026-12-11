@@ -4,13 +4,13 @@ import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-
 import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261211-scene3';
 import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
-import {loadWalker,dressWalker} from './rigged-walker.js?v=20261204-walker5';
+import {loadWalker,dressWalker} from './rigged-walker.js?v=20261211-hug1';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
 import {createTreeFade} from './tree-fade.js?v=20261211-scene3';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
 import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
 import {setupPicnic} from './picnic.js?v=20261211-scene3';
-import {setupWalkPhotos} from './walk-photos.js?v=20261211-scene3';
+import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
 import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261211-scene3';
 import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261211-scene3';
 import {createEventScene,discoverySceneId} from './event-scene.js?v=20261211-scene3';
@@ -1227,7 +1227,8 @@ let petFollowing=false,petSpeed=0,petGait=0;
 function seatLayout(){
   const bench=state.bench;
   return {
-    person:benchPoint(bench,cafeDrinking?-1.85:-.85,.02,snackFeeding?-.3:.12),
+    // The skinned walker's thighs are short: on a bench it sits nearer the front edge so its shins hang in front of the seat instead of inside it.
+    person:benchPoint(bench,cafeDrinking?-1.85:-.85,person.rigged&&!cafeDrinking&&!snackFeeding?.30:.02,snackFeeding?-.3:.12),
     pet:benchPoint(bench,cafeDrinking?1.85:state.petting>0?.4:.95,.05,snackFeeding?0:.92),
     personYaw:bench.rotation+(cafeDrinking?Math.PI/2:0),
     petYaw:bench.rotation-(cafeDrinking||snackFeeding||state.petting>0?Math.PI/2:0)

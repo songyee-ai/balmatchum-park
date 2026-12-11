@@ -153,8 +153,12 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
     const cat = state.pet === 'cat';
     person.group.rotation.y = seat ? seat.personYaw : angle + turn * Math.PI * .48 + hug * (cat ? .33 : .55);
     person.head.rotation.y = seat?.sharedBench ? turn * .85 + hug * .15 : 0;
-    person.root.rotation.x = turn * .16 + hug * (cat ? .08 : .12);
-    person.root.rotation.z = -hug * (pet.style.short ? (seat ? .18 : .11) : .045);
+    const leanForward = turn * .16 + hug * (cat ? .08 : .12), leanSide = -hug * (pet.style.short ? (seat ? .18 : .11) : .045);
+    // Seated, the skinned walker leans from the chest: tilting the whole body would push the thighs through the seat.
+    const chestOnly = Boolean(seat && person.rigged);
+    person.root.rotation.x = chestOnly ? 0 : leanForward;
+    person.root.rotation.z = chestOnly ? 0 : leanSide;
+    if (chestOnly) person.tilt(leanForward * 1.6, leanSide * 1.6);
     const down = seat ? 0 : turn * .37 + hug * (cat ? .65 : .60);
     // The skinned walker squats on both feet: its short legs cannot fold into the kneel the code-built one does.
     person.root.position.y = person.rigged ? 0 : -down;
