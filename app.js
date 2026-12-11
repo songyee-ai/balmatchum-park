@@ -13,7 +13,7 @@ import {setupPicnic} from './picnic.js?v=20261212-signs4';
 import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
 import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-signs4';
 import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-signs4';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-signs4';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-names3';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -120,8 +120,22 @@ const playgroundPathSamples=playgroundPath.getPoints(70);
 // reads as a single surface with no joints between segments.
 const trailColor='#ede3cc',trailLift=.045;
 const trailWidth=t=>t.id.startsWith('main')?3.4:2.85;
+// Lamps, signposts and trees that would stand on a road are set on its edge instead:
+// the nearest point where the road gives way to grass, and a little past it.
+const roadMeshes=[],roadRay=new THREE.Raycaster(),roadRayFrom=new THREE.Vector3(),roadRayDown=new THREE.Vector3(0,-1,0);
+function onRoad(x,z){roadRay.set(roadRayFrom.set(x,40,z),roadRayDown);return roadMeshes.some(road=>roadRay.intersectObject(road,false).length>0);}
+function besideRoad(x,z,margin=.15){
+  if(!onRoad(x,z))return [x,z];
+  for(let r=.1;r<4.5;r+=.1)for(let i=0;i<32;i++){
+    const angle=i*Math.PI/16,dx=Math.cos(angle),dz=Math.sin(angle);
+    if(onRoad(x+dx*r,z+dz*r))continue;
+    const px=x+dx*(r+margin),pz=z+dz*(r+margin);
+    return onRoad(px,pz)?[x+dx*r,z+dz*r]:[px,pz];
+  }
+  return [x,z];
+}
 function trailMesh(vertices,indices){
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();return mesh(geo,mat(trailColor,{side:THREE.DoubleSide}),null,null,scene,false);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();const road=mesh(geo,mat(trailColor,{side:THREE.DoubleSide}),null,null,scene,false);roadMeshes.push(road);return road;
 }
 function ribbon(curve,width){
   // Several strips across the width keep the road on top of the curved hill.
@@ -175,7 +189,7 @@ const gateBlossomGrove=(x,z)=>x>-30&&x<-8&&z>-56&&z<-36;
 function tree(x, z, size = 1, variant = 0, explicitPlanting=false) {
   const spot=variant===2&&gateBlossomGrove(x,z)?null:movePlaygroundPlant(x,z);
   if(!spot){random();random();return;}
-  [x,z]=spot;
+  [x,z]=besideRoad(...spot,.35*size);
   const g = new THREE.Group(); g.position.set(x, terrainHeight(x,z), z); g.rotation.y = random()*6.28; g.scale.setScalar(size); scene.add(g);
   portraitOccluders.push(g);
   duskLighting.registerTree(g);fadeTrees.push(g);
@@ -371,6 +385,7 @@ for(let i=0;i<420;i++) {
 const parkLamps=[];
 function lamp(x,z) {
   if(reservedForExistingLandscape(x,z))return;
+  [x,z]=besideRoad(x,z);
   const root=place(x,z);
   parkLamps.push(root);
   cylinder('#7a836c',[0,1.35,0],[.065,2.7,.065],root);
@@ -412,7 +427,7 @@ northwestPlantings.forEach(([x,z,size,variant])=>{if(!protectPlaygroundPlanting(
 seed=landscapeSeed;
 duskLighting.decorateTrees(trailSamples);
 for(const node of ['B','E','F','H','R','N']){
-  const [x,z]=junctions[node];if(reservedForExistingLandscape(x+2.2,z+1.8))continue;const g=place(x+2.2,z+1.8);cylinder('#b29e7c',[0,1.2,0],[.07,2.4,.07],g);
+  const [x,z]=junctions[node];if(reservedForExistingLandscape(x+2.2,z+1.8))continue;const g=place(...besideRoad(x+2.2,z+1.8));cylinder('#b29e7c',[0,1.2,0],[.07,2.4,.07],g);
   const a=box('#d4c5a2',[.15,2.1,0],[1.3,.27,.09],g);a.rotation.z=.08;
   const b=box('#b4bf9c',[-.15,1.65,0],[1.3,.27,.09],g);b.rotation.z=-.08;
 }
@@ -502,7 +517,8 @@ function makeHuman() {
 const person=makeHuman();person.root.add(forestCafe.heldCup);
 // The skinned walker replaces the code-built one as soon as its file has loaded; ?classic keeps the old one.
 if(!new URLSearchParams(location.search).has('classic'))loadWalker().then(gltf=>dressWalker(person,gltf)).catch(()=>{});
-person.group.position.set(7.7,0,12.7);
+// The walk begins in front of the park gate, with its sign ahead.
+person.group.position.set(0,0,28.5);
 let petModel;
 // Coat textures are painted once per fur type: tiling strokes (curls, short
 // hairs or longer strands) tint the coat colour and give the surface relief.
@@ -605,8 +621,8 @@ function makePet(type) {
   const nibble=smooth('#dfaaa5',[0,-.16,.48],[.04,.025,.065],head);nibble.visible=false;
   return {group:g,root,head,legs,tail,body,style,nibble};
 }
-petModel=makePet('dog');petModel.group.position.set(9.3,0,13.3);
-let petLabel=textSprite('설기',9.3,1.95,13.3,.75,'#fffdf0ee','#758663');
+petModel=makePet('dog');petModel.group.position.set(-1.4,0,28.9);
+let petLabel=textSprite('설기',-1.4,1.95,28.9,.75,'#fffdf0ee','#758663');
 const heart=new THREE.Group();scene.add(heart);heart.visible=false;
 const heartShape=new THREE.Shape();heartShape.moveTo(0,0);heartShape.bezierCurveTo(-.6,.4,-.7,.9,-.3,.9);heartShape.bezierCurveTo(0,.9,0,.6,0,.6);heartShape.bezierCurveTo(0,.6,0,.9,.3,.9);heartShape.bezierCurveTo(.7,.9,.6,.4,0,0);
 const heartMesh=mesh(new THREE.ShapeGeometry(heartShape),new THREE.MeshBasicMaterial({color:'#d598a4',side:THREE.DoubleSide}),[0,0,0],[.6,.6,.6],heart,false);
@@ -915,7 +931,7 @@ renderer.domElement.addEventListener('pointercancel',event=>{
 let inspectView=false;
 if(new URLSearchParams(location.search).has('inspect'))window.parkInspect=(z=6,pitch=.25,yaw=cameraYaw)=>{inspectView=z>0;zoom=z||1;cameraPitch=z?pitch:.76;cameraYaw=yaw;resize();};
 // Also for checking: the park's own objects, so a pose can be set up without walking there.
-if(window.parkInspect)window.parkDebug={showScene:(breed,sceneId)=>eventScene.play(breed,sceneId),memory:()=>memory,state,person,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
+if(window.parkInspect)window.parkDebug={showScene:(breed,sceneId)=>eventScene.play(breed,sceneId),memory:()=>memory,state,person,scene,obstacles,parkLamps,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
   playground:playground.active,camera,get water(){return {elapsed:parkWaterElapsed,fill:parkWaterFill,drinking:parkDrinkAt!==null};}};
 renderer.domElement.addEventListener('wheel',event=>{event.preventDefault();changeZoom(zoom-event.deltaY*.0005);},{passive:false});
 const touchMove=new THREE.Vector2();

@@ -4,6 +4,9 @@
 
 export const SEEN_KEY = 'little-paw-park.event-scenes.v1';
 export const ENABLED_KEY = 'little-paw-park.event-scenes.enabled';
+// The friend's name at the moment each scene was first seen, so the album keeps
+// telling it with that name after the walker picks another friend.
+export const NAMES_KEY = 'little-paw-park.event-scenes.names.v1';
 
 const dogs = ['maltipoo', 'bichon', 'corgi', 'jindo', 'bordercollie', 'retriever'];
 const cats = ['russianblue', 'cheese', 'tuxedo', 'koreanshorthair', 'angora', 'siamese'];
@@ -25,7 +28,7 @@ export const eventScenes = {
   sunset: { title: '노을 나란히', caption: '{subject} 곁에 앉아 함께 노을을 바라봐요.', breeds: { ...each(dogs, () => 'sunset-dog'), ...each(cats, () => 'sunset-cat') } },
   tour: { title: '공원 한 바퀴', caption: '{subject} 공원 곳곳에 발자국을 남겼어요.', breeds: each([...dogs, ...cats], () => 'tour') },
   pal: { title: '단짝', caption: '{subject} 무릎에 턱을 올리고 기대어 쉬어요.', breeds: each([...dogs, ...cats], id => `pal-${id}`) },
-  steps: { title: '천 걸음', caption: '{subject} 함께 천 걸음을 걸었어요.', breeds: { ...each(dogs, () => 'steps-dog'), ...each(cats, () => 'steps-cat') } },
+  steps: { title: '1000걸음', caption: '{with} 함께 1000걸음을 걸었어요.', breeds: { ...each(dogs, () => 'steps-dog'), ...each(cats, () => 'steps-cat') } },
   shadow: { title: '긴 그림자', caption: '{subject} 노을 길에 긴 그림자를 나란히 드리워요.', breeds: { ...each(dogs, () => 'shadow-dog'), ...each(cats, () => 'shadow-cat') } },
   back: { title: '오랜만이야', caption: '{subject} 오랜만이라며 반갑게 맞아 줘요.', breeds: each([...dogs, ...cats], id => `back-${id}`) },
   all: { title: '모두 모여', caption: '{subject} 친구들과 다 함께 모였어요.', breeds: each([...dogs, ...cats], () => 'all') }
@@ -38,10 +41,12 @@ export function subjectParticle(name) {
   const code = String(name).trim().slice(-1).charCodeAt(0) - 0xac00;
   return code >= 0 && code < 11172 && code % 28 ? '이' : '가';
 }
+// 과/와 by the same rule; names not ending in Hangul take 와.
+export const withParticle = name => subjectParticle(name) === '이' ? '과' : '와';
 
 export function eventCaption(sceneId, name) {
   const scene = eventScenes[sceneId];
-  return scene ? scene.caption.replace('{subject}', name + subjectParticle(name)) : '';
+  return scene ? scene.caption.replace('{subject}', name + subjectParticle(name)).replace('{with}', name + withParticle(name)) : '';
 }
 
 export function findScene(breed, sceneId) {
@@ -62,6 +67,13 @@ export function parseSeen(text) {
 
 export const hasSeen = (seen, breed, sceneId) => seen[seenKey(breed, sceneId)] === true;
 export const markSeen = (seen, breed, sceneId) => ({ ...seen, [seenKey(breed, sceneId)]: true });
+
+// The name a scene was first seen with. Scenes collected before names were kept
+// have none, so the caller's fallback is used instead.
+export function sceneName(names, breed, sceneId, fallback) {
+  const name = names[seenKey(breed, sceneId)];
+  return typeof name === 'string' && name.trim() ? name : fallback;
+}
 
 // Seen scenes in catalogue order, skipping keys that no longer match a picture.
 export function seenScenes(seen) {
@@ -96,6 +108,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
   const home = root.parentElement;
   const images = new Map(), videos = new Map();
   let seen = parseSeen(readStorage(SEEN_KEY));
+  let names = parseSeen(readStorage(NAMES_KEY));
   let enabled = readStorage(ENABLED_KEY) !== '0';
   let phase = 'idle', returnFocus = null, video = null, fromAlbum = false, replayInfo = null;
   let typeTimer = 0, playTimer = 0, closeTimer = 0, openedAt = 0;
@@ -238,7 +251,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
 
   // Waits for the picture (up to 1.5 s) and opens the window. Resolves to
   // whether it opened. ok() is asked again after the wait.
-  async function open(breed, sceneId, ok = () => true) {
+  async function open(breed, sceneId, ok = () => true, name = getName) {
     const shot = findScene(breed, sceneId);
     if (!shot || phase !== 'idle') return false;
     phase = 'loading';
@@ -247,7 +260,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     const ready = await stillReady(shot.still);
     if (phase !== 'loading') return false;
     if (!ready || !ok()) { phase = 'idle'; return false; }
-    show(shot, getName());
+    show(shot, name());
     return true;
   }
 
@@ -259,6 +272,8 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     if (opened) {
       seen = markSeen(seen, breed, sceneId);
       writeStorage(SEEN_KEY, JSON.stringify(seen));
+      names = { ...names, [seenKey(breed, sceneId)]: getName() };
+      writeStorage(NAMES_KEY, JSON.stringify(names));
     }
     return opened;
   }
@@ -311,7 +326,8 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
       label.textContent = breedName(shot.breed);
       name.textContent = shot.title;
       card.append(image, label, name);
-      card.addEventListener('click', () => open(shot.breed, shot.sceneId));
+      // An older scene without a saved name is told with the breed, not with today's friend.
+      card.addEventListener('click', () => open(shot.breed, shot.sceneId, undefined, () => sceneName(names, shot.breed, shot.sceneId, breedName(shot.breed))));
       grid.append(card);
     }
   }
