@@ -11,13 +11,13 @@
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export const walkerUrl=new URL('./models/walker.glb?v=20261212-walker7',import.meta.url).href;
-const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker7`,import.meta.url).href;
+export const walkerUrl=new URL('./models/walker.glb?v=20261212-walker23',import.meta.url).href;
+const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker23`,import.meta.url).href;
 let pending=null;
 export const loadWalker=()=>pending||(pending=new GLTFLoader().loadAsync(walkerUrl).catch(error=>{pending=null;throw error;}));
 
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
-const HAT_BACK=.14,BRIM_UP=1;  // the park looks down on the walker: the hat sits a little further back and the front of its brim is turned up, or it would hide the face
+const HAT_BACK=.14,BRIM_UP=0;  // the park looks down on the walker: the hat sits a little further back and the front of its brim is turned up, or it would hide the face
 const SEAT_HEIGHT=.8;       // seat surface above the walker's own ground point: benches put pets at .92 and the walker at .12
 
 // person: what makeHuman() returned. Its group and root stay; the code-built parts
