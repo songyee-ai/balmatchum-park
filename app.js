@@ -2067,6 +2067,13 @@ function animate(now){
 renderer.compile(scene,camera);
 // Only with ?rig=<id> (a model on trial): lets a check script follow the friend around.
 
+// Maker note and feedback link. The link stays hidden until index.html carries a form address.
+const aboutDialog=$('about-dialog');
+$('about-open').addEventListener('click',()=>{if(state.started)stopForInteraction();aboutDialog.showModal();});
+$('about-close').addEventListener('click',()=>aboutDialog.close());
+aboutDialog.addEventListener('click',event=>{if(event.target===aboutDialog)aboutDialog.close();});
+{const ready=!!$('about-feedback').getAttribute('href');$('about-feedback').hidden=!ready;$('about-pending').hidden=ready;}
+
 requestAnimationFrame(animate);
 requestAnimationFrame(()=>{$('loading').classList.add('done');setTimeout(()=>$('loading').hidden=true,900);});
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();$('error').hidden=false;});

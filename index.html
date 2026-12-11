@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>발맞춤 · 함께 걷는 작은 공원</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=20261212-scene5">
+  <link rel="stylesheet" href="./style.css?v=20261212-about5">
   <link rel="stylesheet" href="./photos.css?v=20261212-scene5">
 </head>
 <body>
@@ -155,6 +155,17 @@
   <button id="snack-basket" class="world-interaction" hidden aria-label="나눔 간식 바구니 열기">나눔 간식 ♡</button>
   <dialog id="snack-dialog" aria-labelledby="snack-title"><button id="snack-close" class="cafe-close" aria-label="간식 바구니 닫기">×</button><div class="eyebrow">A LITTLE GIFT</div><h2 id="snack-title">친구에게 건네는 한 입</h2><p class="cafe-intro">공원지기가 놓아둔 반려동물 간식이에요.<br>발견 미션을 채우지 않아도 함께 나눠요.</p><p id="snack-stock" role="status"></p><button id="snack-feed" class="primary">간식 꺼내 친구에게 주기 ♡</button><button id="snack-share" class="cafe-secondary">간식 한 봉 나누기</button><p class="cafe-local-note">바구니의 간식 수는 이 브라우저에서 유지돼요.</p></dialog>
   <button id="cafe-sip" hidden>☕ 한 모금 더</button>
+  <button id="about-open" class="about-open" type="button" aria-haspopup="dialog">만든이 · 의견 보내기</button>
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <button id="about-close" class="cafe-close" type="button" aria-label="안내 닫기">×</button>
+    <div class="eyebrow">STILL GROWING</div>
+    <h2 id="about-title">아직 자라고 있는 공원이에요</h2>
+    <p class="cafe-intro">현재 발맞춤은 정식 출시를 준비 중인 체험판이에요.<br>개발은 처음이라 AI와 함께 하나씩 배우며 만들고 있어요.</p>
+    <p class="cafe-intro">산책하며 좋았던 점이나 아쉬웠던 점을 들려주세요.<br>보내주신 의견을 바탕으로 공원을 더 다듬어 정식으로 문을 열게요.</p>
+    <div class="about-row"><p class="about-maker"><span>만든이</span> 김송이</p>
+      <a id="about-feedback" class="primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeuWIWkaXzDwN04wQPcJoLdb3hN9xwO6PquzOkcKFrM2MH5Tg/viewform" target="_blank" rel="noopener"><span>의견 보내기</span><span aria-hidden="true">↗</span></a>
+      <p id="about-pending" class="cafe-local-note" hidden>의견함을 준비하고 있어요.</p></div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <span id="pet-discovery-mark" aria-hidden="true" hidden>!</span>
   <span id="pet-discovery-status" class="sr-only" role="status"></span>
@@ -172,5 +183,5 @@
   <div class="loading" id="loading"><span class="brand-mark" aria-hidden="true"><img src="./logo-paws.svg" alt=""></span><strong>작은 공원에 햇살을 담는 중</strong><span>친구와의 산책을 준비하고 있어요.</span></div>
   <div class="error" id="error" hidden><strong>공원을 불러오지 못했어요.</strong><p>3D 그래픽을 지원하는 최신 브라우저에서 다시 열어주세요.</p><button onclick="location.reload()">다시 불러오기</button></div>
 </main>
-<script type="module" src="./app.js?v=20261211-hug2"></script>
+<script type="module" src="./app.js?v=20261212-about3"></script>
 </body></html>
