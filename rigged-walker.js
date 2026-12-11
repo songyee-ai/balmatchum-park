@@ -5,11 +5,14 @@
 // stroking, the cafe and the photo poses keep working with the new body.
 // The file has no baked animations; every number the park needs (shoulder, limb
 // lengths, mouth, seat) is read from the bones.
+// Expressions are two things changed together: the texture (the drawn face) and a
+// morph target of the same name (the eyelids level, the mouth hollows), so the face
+// changes shape and not only its paint.
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export const walkerUrl=new URL('./models/walker.glb?v=20261204-walker5',import.meta.url).href;
-const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261204-walker5`,import.meta.url).href;
+export const walkerUrl=new URL('./models/walker.glb?v=20261212-walker7',import.meta.url).href;
+const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker7`,import.meta.url).href;
 let pending=null;
 export const loadWalker=()=>pending||(pending=new GLTFLoader().loadAsync(walkerUrl).catch(error=>{pending=null;throw error;}));
 
@@ -24,9 +27,9 @@ export function dressWalker(person,gltf){
   person.classic.forEach(part=>{part.visible=false;});
   root.add(model);
   const bones={};
-  let material=null;
+  let material=null,shapes=null;
   model.traverse(object=>{
-    if(object.isMesh){object.castShadow=object.receiveShadow=true;object.frustumCulled=false;material=object.material;}
+    if(object.isMesh){object.castShadow=object.receiveShadow=true;object.frustumCulled=false;material=object.material;if(object.morphTargetDictionary)shapes=object;}
     if(object.isBone)bones[object.userData.name||object.name]=object;
   });
   root.updateWorldMatrix(true,true);
@@ -59,7 +62,16 @@ export function dressWalker(person,gltf){
     Object.assign(texture,{flipY:false,colorSpace:own.colorSpace,wrapS:own.wrapS,wrapT:own.wrapT,minFilter:own.minFilter,magFilter:own.magFilter,anisotropy:own.anisotropy,channel:own.channel});
     faces[name]=texture;
   });
-  let mood='relaxed',blinkIn=2.5,blinkFor=0;
+  let mood='relaxed',blinkIn=2.5,blinkFor=0,shaped='relaxed';
+  // The face's shape follows the drawn face: a blink snaps, the other expressions ease in and out.
+  const shape=(shown,dt)=>{
+    if(!shapes)return;
+    const rate=shown==='blink'||shaped==='blink'||dt>=1?1:1-Math.exp(-dt*16);shaped=shown;
+    for(const [name,index] of Object.entries(shapes.morphTargetDictionary)){
+      const now=shapes.morphTargetInfluences[index];
+      shapes.morphTargetInfluences[index]=now+((name===shown?1:0)-now)*rate;
+    }
+  };
   if(bones.hat&&bones.brim){turn('hat',about(X,-HAT_BACK));turn('brim',about(X,-BRIM_UP));}
 
   const dummy=()=>new THREE.Object3D();
@@ -101,6 +113,7 @@ export function dressWalker(person,gltf){
       blinkFor-=Math.min(dt,.05);
       const shown=blinkFor>0&&mood!=='laugh'&&mood!=='surprise'?'blink':mood;
       if(faces[shown]&&material.map!==faces[shown])material.map=faces[shown];
+      shape(faces[shown]?shown:'relaxed',dt);
       clock+=Math.min(dt,.05);still=THREE.MathUtils.lerp(still,walking?0:1,1-Math.exp(-dt*3));
       seatBlend=THREE.MathUtils.lerp(seatBlend,seated?1:0,dt>=1?1:ease);
       crouch=seated?0:THREE.MathUtils.lerp(crouch,wantCrouch,ease);wantCrouch=0;

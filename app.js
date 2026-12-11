@@ -4,7 +4,7 @@ import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-
 import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-scene6';
 import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
-import {loadWalker,dressWalker} from './rigged-walker.js?v=20261211-hug1';
+import {loadWalker,dressWalker} from './rigged-walker.js?v=20261212-walker7';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
 import {createTreeFade} from './tree-fade.js?v=20261212-scene6';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
