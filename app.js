@@ -1,19 +1,19 @@
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
 import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261203-park1';
-import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261211-scene3';
+import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-scene5';
 import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
 import {loadWalker,dressWalker} from './rigged-walker.js?v=20261211-hug1';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
-import {createTreeFade} from './tree-fade.js?v=20261211-scene3';
+import {createTreeFade} from './tree-fade.js?v=20261212-scene5';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
 import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
-import {setupPicnic} from './picnic.js?v=20261211-scene3';
+import {setupPicnic} from './picnic.js?v=20261212-scene5';
 import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
-import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261211-scene3';
-import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261211-scene3';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261211-scene3';
+import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-scene5';
+import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-scene5';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-scene5';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -670,7 +670,7 @@ document.querySelectorAll('[data-pet]').forEach(button=>button.addEventListener(
 $('start').addEventListener('click',()=>{
   if(state.selectionStep===1){showSelectionStep(2);return;}
   state.name=$('pet-name').value.trim()||(state.pet==='dog'?'설기':'구름');refreshPet();
-  state.started=true;state.target=null;
+  state.started=true;state.target=null;beginMemoryWalk();
   zoom=maxWalkZoom;cameraFocus.copy(person.group.position).lerp(petModel.group.position,.3);
   $('welcome').hidden=true;$('walk-panel').hidden=false;$('walk-controls').hidden=false;$('keyboard-help').hidden=false;$('joystick').hidden=false;$('bottom-note').hidden=true;$('app').classList.add('started');
   resize();
@@ -915,7 +915,7 @@ renderer.domElement.addEventListener('pointercancel',event=>{
 let inspectView=false;
 if(new URLSearchParams(location.search).has('inspect'))window.parkInspect=(z=6,pitch=.25,yaw=cameraYaw)=>{inspectView=z>0;zoom=z||1;cameraPitch=z?pitch:.76;cameraYaw=yaw;resize();};
 // Also for checking: the park's own objects, so a pose can be set up without walking there.
-if(window.parkInspect)window.parkDebug={state,person,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
+if(window.parkInspect)window.parkDebug={showScene:(breed,sceneId)=>eventScene.play(breed,sceneId),memory:()=>memory,state,person,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
   playground:playground.active,camera,get water(){return {elapsed:parkWaterElapsed,fill:parkWaterFill,drinking:parkDrinkAt!==null};}};
 renderer.domElement.addEventListener('wheel',event=>{event.preventDefault();changeZoom(zoom-event.deltaY*.0005);},{passive:false});
 const touchMove=new THREE.Vector2();
@@ -983,7 +983,7 @@ function checkDiscoveries(){
   for(const d of discoveries){
     if(Math.hypot(p.x-d.x,p.z-d.z)<d.r){
       location=d.name;
-      if(!state.discovered.has(d.id)&&state.started){const wasUnlocked=cafeUnlocked(state.discovered);state.discovered.add(d.id);surprisedAt=animationTime;document.querySelector(`[data-place="${d.id}"]`)?.classList.add('visited');updateDiscoveryMarks();saveCafeProgress();$('discovery').textContent=d.message;toast(!wasUnlocked&&cafeUnlocked(state.discovered)?'장소 3곳 발견! 숲속 카페에서 한 잔 마실 수 있어요 ☕':`작은 발견 · ${d.name}에 도착했어요`);}
+      if(!state.discovered.has(d.id)&&state.started){const wasUnlocked=cafeUnlocked(state.discovered);state.discovered.add(d.id);tourDone=state.discovered.size>=discoveries.length;surprisedAt=animationTime;document.querySelector(`[data-place="${d.id}"]`)?.classList.add('visited');updateDiscoveryMarks();saveCafeProgress();$('discovery').textContent=d.message;toast(!wasUnlocked&&cafeUnlocked(state.discovered)?'장소 3곳 발견! 숲속 카페에서 한 잔 마실 수 있어요 ☕':`작은 발견 · ${d.name}에 도착했어요`);}
     }
   }
   if(Math.hypot(p.x-cafeBuilding.x,p.z-cafeBuilding.z)<18)location='숲속 카페';
@@ -1647,6 +1647,48 @@ function updateDiscoveryScene(){
   eventScene.setReplay(discovery.sceneShown?null:discovery);
 }
 
+// Memory scenes follow what the walker does: the first hello, the first game,
+// a sunset on a bench, the whole park found. Each shows once per friend.
+let memoryClock=0,fetchedBall=false,wandTime=0,sunsetTime=0,tourDone=false;
+// Walk counts, steps and the last visit are kept per friend for the scenes that build up.
+const MEMORY_KEY='little-paw-park.memories.v1',LONG_AWAY_DAYS=3,PAL_WALKS=5,STEP_GOAL=1000;
+const memory={walks:{},steps:{},lastVisit:0};
+try{const saved=JSON.parse(localStorage.getItem(MEMORY_KEY));
+  if(saved&&typeof saved==='object'){if(saved.walks&&typeof saved.walks==='object')memory.walks=saved.walks;if(saved.steps&&typeof saved.steps==='object')memory.steps=saved.steps;if(Number.isFinite(saved.lastVisit))memory.lastVisit=saved.lastVisit;}
+}catch{/* a broken record starts again from nothing */}
+const saveMemory=()=>{try{localStorage.setItem(MEMORY_KEY,JSON.stringify(memory));}catch{/* storage unavailable: counts last for this visit only */}};
+let stepBase=0,stepStart=0,stepSeen=0,stepSaved=0,shadowTime=0,longAway=false,metBefore=false;
+function beginMemoryWalk(){
+  const breed=state.style,now=Date.now();
+  memoryClock=0;fetchedBall=false;tourDone=false;shadowTime=0;
+  metBefore=eventScene.seen(breed,'meet');
+  longAway=memory.lastVisit>0&&now-memory.lastVisit>=LONG_AWAY_DAYS*864e5;
+  memory.walks[breed]=(Number(memory.walks[breed])||0)+1;memory.lastVisit=now;
+  stepBase=Number(memory.steps[breed])||0;stepStart=stepSeen=state.steps;stepSaved=0;
+  saveMemory();
+}
+const memoryOpen=()=>state.started&&!document.querySelector('dialog[open]')&&!photos.active()&&!picnic.active();
+function updateMemoryScenes(dt){
+  if(!state.started)return;
+  memoryClock+=dt;
+  wandTime=playground.active()?.cat?wandTime+dt:0;
+  sunsetTime=state.rest&&state.evening?sunsetTime+dt:0;
+  const breed=state.style,walked=stepBase+state.steps-stepStart;
+  if(state.steps>stepSeen&&state.evening&&!state.rest)shadowTime+=dt;
+  stepSeen=state.steps;
+  if(memoryClock-stepSaved>5){stepSaved=memoryClock;memory.steps[breed]=Math.floor(walked);saveMemory();}
+  if(eventScene.busy()||petDiscovery)return;
+  if(memoryClock>1.2){eventScene.autoPlay(breed,'meet');if(longAway&&metBefore)eventScene.autoPlay(breed,'back');}
+  if(memoryClock>12&&eventScene.count('meet')>=12&&eventScene.count('all')===0)eventScene.autoPlay(breed,'all');
+  if(memoryClock>20&&memory.walks[breed]>=PAL_WALKS)eventScene.autoPlay(breed,'pal');
+  if(walked>=STEP_GOAL)eventScene.autoPlay(breed,'steps');
+  if(shadowTime>6)eventScene.autoPlay(breed,'shadow');
+  if(fetchedBall)eventScene.autoPlay(breed,'fetch',undefined,memoryOpen);
+  if(wandTime>4)eventScene.autoPlay(breed,'wand',undefined,memoryOpen);
+  if(sunsetTime>1.6)eventScene.autoPlay(breed,'sunset',undefined,memoryOpen);
+  if(tourDone)eventScene.autoPlay(breed,'tour');
+}
+
 function endPetDiscovery(){
   if(!petDiscovery)return;
   petDiscovery=null;
@@ -1742,6 +1784,7 @@ function animate(now){
   const t=animationTime,p=person.group.position;
   const finishedRound=playground.advance(dt,petModel.group.position);
   if(finishedRound){
+    if(finishedRound==='returned')fetchedBall=true;
     playgroundHint.textContent=finishedRound==='returned'?'공을 물고 돌아왔어요. 다른 곳에 던져볼까요?':'다시 던질 잔디를 골라주세요.';
   }
   const play=playground.active();
@@ -1752,6 +1795,7 @@ function animate(now){
     if(petDiscovery.elapsed>=(petDiscovery.cat?catEnd:dogEnd))endPetDiscovery();
   }
   updateDiscoveryScene();
+  updateMemoryScenes(dt);
   if(sipTime>0)sipTime=Math.max(0,sipTime-dt);
   const groundWaterBlend=updateGroundWater(dt);
   const bagWaterBlend=updateBagWater(dt);

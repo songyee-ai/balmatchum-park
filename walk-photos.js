@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { benchPoint, terrainHeight } from './park-data.js?v=20261211-scene3';
+import { benchPoint, terrainHeight } from './park-data.js?v=20261212-scene5';
 import { saveCanvasPhoto, setupPhotoAlbum } from './photo-album.js';
 
 const el = id => document.getElementById(id);

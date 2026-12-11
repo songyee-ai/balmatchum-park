@@ -7,14 +7,28 @@ export const ENABLED_KEY = 'little-paw-park.event-scenes.enabled';
 
 const dogs = ['maltipoo', 'bichon', 'corgi', 'jindo', 'bordercollie', 'retriever'];
 const cats = ['russianblue', 'cheese', 'tuxedo', 'koreanshorthair', 'angora', 'siamese'];
-const withVideo = { corgi: './events/corgi.mp4' };
+// Videos are switched off for now: every breed shows its picture. To bring one back,
+// add a line such as corgi: './events/corgi.mp4' (the file is still in events/).
+const withVideo = {};
 const shots = breeds => Object.fromEntries(breeds.map(id => [id, { still: `./events/${id}.webp`, ...(withVideo[id] ? { video: withVideo[id] } : {}) }]));
+const each = (breeds, file) => Object.fromEntries(breeds.map(id => [id, { still: `./events/${file(id)}.webp` }]));
 
 // Scene id -> its name, caption and the pictures for each breed. A new scene
 // (a pond, a flower bed...) is one more entry here; a new video is one more path.
 export const eventScenes = {
   sniff: { title: '젖은 낙엽 냄새', caption: '{subject} 젖은 낙엽 냄새에 푹 빠졌어요.', breeds: shots(dogs) },
-  butterfly: { title: '팔랑이는 나비', caption: '{subject} 팔랑이는 나비를 발견했어요.', breeds: shots(cats) }
+  butterfly: { title: '팔랑이는 나비', caption: '{subject} 팔랑이는 나비를 발견했어요.', breeds: shots(cats) },
+  // Memory scenes: each is tied to something the walker does, not to a "!" discovery.
+  meet: { title: '첫 만남', caption: '{subject} 반갑게 첫인사를 건네요.', breeds: each([...dogs, ...cats], id => `meet-${id}`) },
+  fetch: { title: '첫 공놀이', caption: '{subject} 공을 물고 신나게 달려와요.', breeds: each(dogs, id => `play-${id}`) },
+  wand: { title: '첫 낚싯대 놀이', caption: '{subject} 깃털을 꼭 붙잡았어요.', breeds: each(cats, id => `play-${id}`) },
+  sunset: { title: '노을 나란히', caption: '{subject} 곁에 앉아 함께 노을을 바라봐요.', breeds: { ...each(dogs, () => 'sunset-dog'), ...each(cats, () => 'sunset-cat') } },
+  tour: { title: '공원 한 바퀴', caption: '{subject} 공원 곳곳에 발자국을 남겼어요.', breeds: each([...dogs, ...cats], () => 'tour') },
+  pal: { title: '단짝', caption: '{subject} 무릎에 턱을 올리고 기대어 쉬어요.', breeds: each([...dogs, ...cats], id => `pal-${id}`) },
+  steps: { title: '천 걸음', caption: '{subject} 함께 천 걸음을 걸었어요.', breeds: { ...each(dogs, () => 'steps-dog'), ...each(cats, () => 'steps-cat') } },
+  shadow: { title: '긴 그림자', caption: '{subject} 노을 길에 긴 그림자를 나란히 드리워요.', breeds: { ...each(dogs, () => 'shadow-dog'), ...each(cats, () => 'shadow-cat') } },
+  back: { title: '오랜만이야', caption: '{subject} 오랜만이라며 반갑게 맞아 줘요.', breeds: each([...dogs, ...cats], id => `back-${id}`) },
+  all: { title: '모두 모여', caption: '{subject} 친구들과 다 함께 모였어요.', breeds: each([...dogs, ...cats], () => 'all') }
 };
 
 export const discoverySceneId = cat => cat ? 'butterfly' : 'sniff';
@@ -234,9 +248,10 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
   }
 
   // ongoing() says whether the discovery that asked is still going after the wait.
-  async function autoPlay(breed, sceneId, ongoing = () => true) {
-    if (!shouldAutoPlay(seen, enabled, breed, sceneId) || !canOpen()) return false;
-    const opened = await open(breed, sceneId, () => enabled && canOpen() && ongoing());
+  // can() replaces the usual canOpen for scenes that belong to a bench or a game.
+  async function autoPlay(breed, sceneId, ongoing = () => true, can = canOpen) {
+    if (!shouldAutoPlay(seen, enabled, breed, sceneId) || !can()) return false;
+    const opened = await open(breed, sceneId, () => enabled && can() && ongoing());
     if (opened) {
       seen = markSeen(seen, breed, sceneId);
       writeStorage(SEEN_KEY, JSON.stringify(seen));
@@ -302,6 +317,9 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     prepare,
     autoPlay,
     setReplay,
+    play: (breed, sceneId) => open(breed, sceneId),
+    seen: (breed, sceneId) => hasSeen(seen, breed, sceneId),
+    count: sceneId => Object.keys(eventScenes[sceneId]?.breeds ?? {}).filter(breed => hasSeen(seen, breed, sceneId)).length,
     busy: () => phase !== 'idle',
     open: () => phase === 'open' || phase === 'closing'
   };

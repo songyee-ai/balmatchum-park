@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261211-scene3';
+import {playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261212-scene5';
 
 // A chalkboard stand like the cafe menu board, with its words painted on a canvas.
 function standingSign({x,z,rotation,label},board,box){
