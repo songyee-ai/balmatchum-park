@@ -1,19 +1,19 @@
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
 import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261203-park1';
-import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-scene6';
+import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-signs4';
 import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
 import {loadWalker,dressWalker} from './rigged-walker.js?v=20261212-walker7';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
-import {createTreeFade} from './tree-fade.js?v=20261212-scene6';
+import {createTreeFade} from './tree-fade.js?v=20261212-signs4';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
 import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
-import {setupPicnic} from './picnic.js?v=20261212-scene6';
+import {setupPicnic} from './picnic.js?v=20261212-signs4';
 import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
-import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-scene6';
-import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-scene6';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-scene6';
+import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-signs4';
+import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-signs4';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-signs4';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -437,7 +437,7 @@ const playground=createPlayground({scene,box,ball,cylinder,reducedMotion});
 const grounds=buildPlaygroundGrounds({scene,box,ball,cylinder,mat});
 const playgroundEntry={x:playgroundSite.entryX,z:playgroundSite.entryZ};
 // The rent and return signs beside the hut each call up their own button.
-const rentSign=playgroundSigns.rent,returnSign=playgroundSigns.return;
+const rentSign=playgroundSigns.rent;
 const playgroundReach=3.6;
 const playgroundLabel=textSprite('반려동물 운동장',playgroundBooth.x,2.88,playgroundBooth.z,.8);
 textSprite('수돗가',playgroundWater.x,1.75,playgroundWater.z,.63);
@@ -1124,10 +1124,9 @@ $('snack-feed').addEventListener('click',()=>{
 function updateWorldInteractions(){
   const mat=nearbyPicnicSpot();
   const rentPoint=!loan&&distanceTo(rentSign)<=playgroundReach?rentSign:null;
-  const returnPoint=loan&&distanceTo(returnSign)<=playgroundReach?returnSign:null;
   const seat=nearbySpectatorBench();
   const water=distanceTo(playgroundWater)<3.6?playgroundWater:null;
-  const prompts=[['cafe-board',menuBoard,2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.05],['playground-return-sign',returnPoint,2.05],['playground-sit',seat,1.13],['playground-water',water,1.06]];
+  const prompts=[['cafe-board',menuBoard,2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.7],['playground-sit',seat,1.13],['playground-water',water,1.06]];
   for(const [id,point,y] of prompts){
     if(!point){$(id).hidden=true;continue;}
     const el=$(id),near=Math.hypot(person.group.position.x-point.x,person.group.position.z-point.z)<9;
@@ -1285,7 +1284,9 @@ const loanNames={tennis:'테니스공',rubber:'고무공',mouse:'쥐 장난감 �
 const rodToy=toy=>toy==='mouse'||toy==='feather';
 const treatKey='little-paw-park.playground-treats.v1';
 // A loan is returned automatically only after the walker has been inside the fence with it.
-let loan=null,loanEntered=false,treats=0,visitorLoading=false;
+let loan=null,loanEntered=false,loanSince=0,treats=0,visitorLoading=false;
+// A borrowed toy that is not carried into the field within this long goes back by itself.
+const loanEntryLimit=60000;
 try{treats=Math.max(0,Math.floor(Number(localStorage.getItem(treatKey))||0));}catch{}
 const spectators=benches.filter(bench=>bench.backless);
 const visitors=[];
@@ -1433,23 +1434,26 @@ function startLoanPlay(){
   playgroundStop.focus({preventScroll:true});
 }
 function setLoan(toy){
-  loan=toy;loanEntered=false;
+  loan=toy;loanEntered=false;loanSince=performance.now();
   const badge=$('companion-loan');
   if(badge){badge.hidden=!toy;badge.textContent=toy?`${loanNames[toy]} 대여 중`:'';}
 }
-function returnLoan(message){
+function returnLoan(message,treat=true){
   if(!loan)return;
   endPlayground();
-  setLoan(null);treats++;savePlaygroundTreats();updateBag();
+  setLoan(null);
+  if(treat){treats++;savePlaygroundTreats();updateBag();}
   toast(message);
 }
 // Runs every frame: returns the toy when the walker leaves the fence (after having been
-// inside with it) or when the pet changed species, and offers "놀이 시작" inside the fence.
+// inside with it), when the pet changed species, or (without a treat) when the toy was
+// never carried in within loanEntryLimit, and offers "놀이 시작" inside the fence.
 function updatePlaygroundLoan(){
   const p=person.group.position;
   if(loan&&state.started&&rodToy(loan)!==(state.pet==='cat'))returnLoan('친구가 바뀌어 빌린 장난감을 반납했어요. 간식 한 봉을 가방에 넣었어요.');
   else if(loan&&insidePlayground(p.x,p.z))loanEntered=true;
   else if(loan&&loanEntered)returnLoan('운동장을 나서며 장난감을 반납했어요. 간식 한 봉을 가방에 넣었어요.');
+  else if(loan&&!boothDialog.open&&performance.now()-loanSince>loanEntryLimit)returnLoan('운동장에 들어가지 않아 빌린 장난감을 대여소에 돌려놓았어요.',false);
   if(playground.active())return;
   const ready=Boolean(loan)&&state.started&&insidePlayground(p.x,p.z,.3)&&state.restPhase==='idle'&&!petDiscovery&&
     parkWaterElapsed===null&&!bagWater&&playgroundTreatTime===0&&!picnic.active()&&!document.querySelector('dialog[open]');
@@ -1461,7 +1465,7 @@ function updatePlaygroundLoan(){
 }
 function renderBooth(){
   const cat=state.pet==='cat';
-  $('playground-how').textContent=`${cat?'낚싯대를':'공을'} 빌려 운동장 안 어디서든 놀 수 있어요. 문을 나서면 자동으로 반납돼요.`;
+  $('playground-how').textContent=`${cat?'낚싯대를':'공을'} 빌려 운동장 안 어디서든 놀 수 있어요. 문을 나서면 자동으로 반납돼요. 빌리고 1분 안에 들어가지 않아도 반납돼요.`;
   for(const button of boothToys)button.hidden=rodToy(button.dataset.toy)!==cat;
 }
 function savePlaygroundTreats(){try{localStorage.setItem(treatKey,String(treats));}catch{}}
@@ -1476,10 +1480,6 @@ for(const button of boothToys)button.onclick=()=>{
   toast("빌린 장난감을 들고 운동장 안에서 '놀이 시작'을 눌러요.");
 };
 $('playground-booth-close').onclick=()=>boothDialog.close();
-$('playground-return-sign').onclick=()=>{
-  if(!loan||distanceTo(returnSign)>playgroundReach)return;
-  returnLoan('장난감을 반납했어요. 간식 한 봉을 가방에 넣었어요.');
-};
 playgroundPlay.onclick=()=>startLoanPlay();
 $('playground-sit').onclick=()=>{const bench=nearbySpectatorBench();if(bench)beginBenchRest(bench);};
 $('playground-water').onclick=()=>{

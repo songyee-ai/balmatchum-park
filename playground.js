@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {playgroundSite,insidePlayground,terrainHeight} from './park-data.js?v=20261212-scene6';
+import {playgroundSite,insidePlayground,terrainHeight} from './park-data.js?v=20261212-signs4';
 
 const up=new THREE.Vector3(0,1,0);
 // A thrown ball must land this far inside the fence and this far from the walker.

@@ -1,22 +1,19 @@
 import * as THREE from './vendor/three.module.min.js';
-import {playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261212-scene6';
+import {playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261212-signs4';
 
-// A chalkboard stand like the cafe menu board, with its words painted on a canvas.
-function standingSign({x,z,rotation,label},board,box){
+// A chalkboard stand built and lettered like the cafe menu board (same frame, board
+// colour, type sizes and line positions), so the two read as one family of signs.
+function standingSign({x,z,rotation},box){
   const sign=new THREE.Group();sign.position.set(x,0,z);sign.rotation.y=rotation;
-  for(const side of [-.42,.42]){const leg=box('#a48d6d',[side,.82,0],[.09,1.64,.16],sign);leg.rotation.x=-.1;}
-  box('#a48d6d',[0,1.18,0],[1.08,1.02,.13],sign);
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=240;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle=board;ctx.fillRect(0,0,256,240);
-  ctx.strokeStyle='#f3eddb88';ctx.lineWidth=4;ctx.strokeRect(14,14,228,212);
-  ctx.fillStyle='#f3eddb';ctx.textAlign='center';ctx.textBaseline='middle';
-  const [first,second]=label.split(' ');
-  ctx.font='600 40px "Malgun Gothic",sans-serif';ctx.fillText(first,128,74);
-  ctx.font='700 70px "Malgun Gothic",sans-serif';ctx.fillText(second,128,156);
+  for(const side of [-.55,.55]){const leg=box('#a48d6d',[side,1.1,0],[.11,2.2,.2],sign);leg.rotation.x=-.12;}
+  box('#a48d6d',[0,1.5,0],[1.5,1.65,.18],sign);
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=320;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#52634e';ctx.fillRect(0,0,256,320);ctx.textAlign='center';ctx.fillStyle='#f3eddb';
+  ctx.font='24px "Malgun Gothic",sans-serif';ctx.fillText('장난감 대여소',128,65);ctx.font='36px serif';ctx.fillText('TOYS',128,130);
+  ctx.font='22px "Malgun Gothic",sans-serif';ctx.fillText('공 · 낚싯대',128,195);ctx.fillText('놀고 나면 간식 한 봉',128,244);ctx.font='18px sans-serif';ctx.fillText('가까이 와서 빌리기',128,285);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(.94,.88),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
-  face.position.set(0,1.18,.07);sign.add(face);
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(1.32,1.48),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
+  face.position.set(0,1.5,.105);sign.add(face);
   return sign;
 }
 
@@ -74,7 +71,7 @@ export function buildPlaygroundGrounds({scene,box,ball,cylinder,mat}){
     box(color,[.72+i*.23,counterTop+.13,.78],[.18,.26,.13],shed);
     box('#f1dfb2',[.72+i*.23,counterTop+.28,.78],[.15,.055,.13],shed);
   }
-  scene.add(standingSign(playgroundSigns.rent,'#52634e',box),standingSign(playgroundSigns.return,'#6d5a48',box));
+  scene.add(standingSign(playgroundSigns.rent,box));
 
   // Agility props, built along their local x so they turn like the blocking boxes.
   const cone=new THREE.ConeGeometry(.17,.62,14),tube=new THREE.CylinderGeometry(.56,.56,3.1,22,1,true);

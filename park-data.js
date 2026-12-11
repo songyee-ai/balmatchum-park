@@ -16,14 +16,14 @@ export const playgroundSite={x:-47,z:-53,rx:17,rz:12,entryX:-32,entryZ:-48,gateH
 // The approach leaves the lake trail, bends once, and runs straight west into the
 // gate, square to the fence. In front of the gate it widens into a small forecourt.
 export const playgroundApproach=[[-20,-35],[-20.2,-39.8],[-21.5,-44],[-23.4,-46.9],[-25.2,-47.9],[-26.6,-48],[-29,-48],[-32,-48]];
-export const playgroundPlaza={x:-27.15,z:-48.6,hx:2.55,hz:6.2};
-// The hut and the two signs stand in one line outside the east fence, their backs to
+export const playgroundPlaza={x:-27.15,z:-50.2,hx:2.55,hz:6.2};
+// The hut and the rent sign stand in one line outside the east fence, their backs to
 // it and their fronts to the forecourt (rotation PI/2 faces +x): the hut on the south
-// side of the gate, the rent and return signs side by side on the north side.
+// side of the gate and the sign right beside the hut, on its far side from the gate.
+// Toys go back at the same sign, or by walking out of the gate.
 const frontageX=-28.55;
 export const playgroundSigns={
-  rent:{x:frontageX,z:-44.9,rotation:Math.PI/2,label:'장난감 대여'},
-  return:{x:frontageX,z:-43.1,rotation:Math.PI/2,label:'장난감 반납'}
+  rent:{x:frontageX,z:-55.3,rotation:Math.PI/2,label:'장난감 대여'}
 };
 export const playgroundBooth={x:frontageX,z:-52.4,rotation:Math.PI/2,hx:1.65,hz:1.28,promptX:playgroundSigns.rent.x,promptZ:playgroundSigns.rent.z};
 // The tap stands in the corner by the fence at x -64, z -41 and pours toward the field.
@@ -47,15 +47,16 @@ export function playgroundObstacleHit(o,x,z,margin=0){
   const c=Math.cos(o.rotation),s=Math.sin(o.rotation);
   return Math.abs(dx*c-dz*s)<o.hx+margin&&Math.abs(dx*s+dz*c)<o.hz+margin;
 }
-// Two benches stand in an L in each corner except the tap corner. Each backs onto
+// Two benches stand in an L in the two south corners; the gate corner keeps only the
+// bench along the gate fence, and the tap corner has none. Each backs onto
 // its own fence (1.7 away) and faces straight into the field: rotation PI looks
 // toward -z, 0 toward +z, -PI/2 toward -x and PI/2 toward +x. Along each fence the
-// near end of a bench keeps 3.35 clear of the corner (the gap of the gate corner's
-// first bench), which leaves about 1 between the two benches of a corner. The gate
-// corner has only 4.8 of fence before the gate, so its bench along that fence fills it.
+// near end of a bench keeps 3.35 clear of the corner, which leaves about 1 between the
+// two benches of a corner. The gate corner has only 4.8 of fence before the gate, so
+// its bench along that fence fills it.
 export const spectatorCornerGap=3.35;
 const spectatorSeats=[
-  [-35.6,-42.7,Math.PI],[-31.7,-43.6,-Math.PI/2],    // gate corner (x -30, z -41)
+  [-31.7,-43.6,-Math.PI/2],                          // gate corner (x -30, z -41)
   [-31.7,-59.4,-Math.PI/2],[-35.6,-63.3,0],          // corner x -30, z -65
   [-58.4,-63.3,0],[-62.3,-59.4,Math.PI/2]            // hill corner x -64, z -65
 ];
@@ -68,7 +69,7 @@ export function playgroundBlocked(x,z){
   if(Math.abs(dz-s.rz)<rail&&dx<s.rx+rail)return true;
   if(Math.abs(dx-s.rx)<rail&&dz<s.rz+rail&&(x<s.x||Math.abs(z-s.entryZ)>s.gateHalf-.35))return true;
   if(playgroundObstacleHit(playgroundBooth,x,z))return true;
-  if(Object.values(playgroundSigns).some(sign=>Math.hypot(x-sign.x,z-sign.z)<.55))return true;
+  if(Object.values(playgroundSigns).some(sign=>Math.hypot(x-sign.x,z-sign.z)<.75))return true;
   const w=playgroundWater,sin=Math.sin(w.rotation),cos=Math.cos(w.rotation);
   if(Math.hypot(x-w.x+sin*.57,z-w.z+cos*.57)<.42||Math.hypot(x-w.x-sin*.44,z-w.z-cos*.44)<.55)return true;
   return playgroundObstacles.some(o=>playgroundObstacleHit(o,x,z));

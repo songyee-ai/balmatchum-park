@@ -17,7 +17,7 @@
   <canvas id="park-map" aria-label="발맞춤 전체 지도. 북서쪽에 반려동물 운동장, 북쪽에 피크닉 자리 세 곳, 서쪽에 숲속 카페, 남쪽에 만남의 광장이 있습니다."></canvas>
   <script type="module">
     import {Vector3,CatmullRomCurve3} from './vendor/three.module.min.js';
-    import {boundary,northwestPlantings,trails,waterAreas,playgroundSite,playgroundApproach,playgroundPlaza,playgroundBooth,playgroundSigns,playgroundWater,playgroundHill,playgroundObstacles,playgroundBenches,picnicMats,picnicZone} from './park-data.js?v=20261212-scene6';
+    import {boundary,northwestPlantings,trails,waterAreas,playgroundSite,playgroundApproach,playgroundPlaza,playgroundBooth,playgroundSigns,playgroundWater,playgroundHill,playgroundObstacles,playgroundBenches,picnicMats,picnicZone} from './park-data.js?v=20261212-signs4';
     import {cafeBuilding} from './cafe-progress.js';
     const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
     const pathPoints=points=>new CatmullRomCurve3(points.map(([x,z])=>new Vector3(x,0,z)),false,'catmullrom',.2).getPoints(60);
