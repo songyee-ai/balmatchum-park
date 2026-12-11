@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="진돗개">
+<title>진돗개</title>
+<path d="M31 63Q28 74 25 77L34 77 32 81Q46 87 61 82L65 78 71 77Q65 71 65 63Z" fill="#ece3d4"/>
+<path d="M34 78 Q48 84 62 78" fill="none" stroke="#91a180" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 37Q20 27 23 9Q24 5 27 9L41 27Z" fill="#f3ecde" stroke="#d5cbbb" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M27 25L26 13Q32 19 35 27Z" fill="#d9baad"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M24 37Q20 27 23 9Q24 5 27 9L41 27Z" fill="#f3ecde" stroke="#d5cbbb" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M27 25L26 13Q32 19 35 27Z" fill="#d9baad"/>
+</g>
+<path d="M23 40Q24 25 39 24Q52 20 63 26Q73 29 73 42L78 54L73 54L74 59Q64 65 58 69Q51 76 46 76Q40 72 33 67Q26 64 21 60L23 55L18 55Z" fill="#f2ecdf" stroke="#d6cbbb" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M26 45Q33 50 38 54L33 64L24 57Z" fill="#e4daca"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M26 45Q33 50 38 54L33 64L24 57Z" fill="#e4daca"/>
+</g>
+<path d="M32 41q4-1 8 2" fill="none" stroke="#b3a492" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M32 41q4-1 8 2" fill="none" stroke="#b3a492" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="36" cy="45" rx="3.55" ry="4" fill="#494039"/>
+<ellipse cx="35.15" cy="43.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+<g transform="translate(96 0) scale(-1 1)">
+<ellipse cx="36" cy="45" rx="3.55" ry="4" fill="#494039"/>
+<ellipse cx="35.15" cy="43.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+</g>
+<ellipse cx="48" cy="61" rx="15.5" ry="9.3" fill="#fff9ec"/>
+<path d="M41 62 Q48 68 55 62 Q55 73 48 73 Q41 72 41 62Z" fill="#53453f"/>
+<ellipse cx="48" cy="68.8" rx="3.9" ry="3.7" fill="#da9b91"/>
+<path d="M43 56Q48 54 53 56Q54 59 49 62Q48 63 47 62Q42 59 43 56Z" fill="#493f39"/>
+</svg>

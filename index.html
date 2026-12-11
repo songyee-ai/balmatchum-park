@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#edf0df">
+  <meta name="description" content="강아지, 고양이와 발맞춰 걷는 작은 3D 공원. 잠깐, 함께 쉬어가요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="발맞춤 · 함께 걷는 작은 공원">
+  <meta property="og:description" content="강아지, 고양이와 발맞춰 걷는 작은 3D 공원. 잠깐, 함께 쉬어가요.">
+  <meta property="og:url" content="https://songyee-ai.github.io/balmatchum-park/">
+  <meta property="og:image" content="https://songyee-ai.github.io/balmatchum-park/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>발맞춤 · 함께 걷는 작은 공원</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=20261211-scene3">
+  <link rel="stylesheet" href="./photos.css?v=20261211-scene3">
+</head>
+<body>
+<main id="app" data-build="20261202-sound1">
+  <div id="world" aria-label="연못과 꽃밭, 나무가 있는 3D 산책 공원"></div>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="발맞춤 처음으로"><span class="brand-mark" aria-hidden="true"><img src="./logo-paws.svg" alt=""></span><span>발맞춤<small>A LITTLE WALK TOGETHER</small></span></a>
+    <div class="top-actions">
+    <div id="bag-dock" class="bag-dock"><button id="open-bag" class="photo-pill" type="button" aria-expanded="false" aria-controls="bag-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M9 7V6a3 3 0 0 1 6 0v1M3 11.5c3 2 15 2 18 0"/><rect x="10.5" y="12.5" width="3" height="3.5" rx="1"/></svg><span class="pill-label">가방</span></button>
+      <section id="bag-menu" class="bag-menu" aria-label="가방에서 꺼내기" hidden>
+        <button id="bag-water" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.2 3.9 5.2 6.8 5.2 9.6a5.2 5.2 0 0 1-10.4 0c0-2.8 2-5.7 5.2-9.6Z"/></svg><span>물 주기<small>접이식 그릇에 물을 따라 줘요</small></span></button>
+        <button id="bag-treat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="9" r="2"/><circle cx="9" cy="6.5" r="2"/><circle cx="15" cy="17.5" r="2"/><circle cx="17.5" cy="15" r="2"/><path d="m8.3 8.3 7.4 7.4"/></svg><span><b id="bag-treat-label">간식 주기 (0봉)</b><small id="bag-treat-note">운동장에서 장난감을 반납하면 받아요</small></span></button>
+        <label class="bag-switch" for="event-scene-toggle"><span>이벤트 장면 보기<small>친구가 무언가를 발견하면 그림으로 보여 줘요</small></span><input id="event-scene-toggle" type="checkbox" role="switch" checked></label>
+      </section>
+    </div>
+    <button id="open-album" class="photo-pill" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><g id="album-glyph"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m2-2 3-3 3 3 2-2"/></g></svg><span class="pill-label">사진첩</span></button>
+    <div id="sound-dock" class="sound-dock"><button id="sound" class="icon-btn" aria-label="자연 소리 켜기" aria-pressed="false" aria-controls="sound-panel" aria-expanded="false" title="자연 소리 켜기"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></svg></button>
+      <section id="sound-panel" class="sound-panel" aria-label="자연 소리 음량 설정"><input id="sound-volume" type="range" min="0" max="100" step="1" value="0" aria-label="자연 소리 음량" aria-orientation="vertical"></section>
+    </div></div>
+  </header>
+  <aside class="welcome selection-step-one" id="welcome">
+    <div class="eyebrow"><span></span> 잠깐, 함께 쉬어가요</div>
+    <h1 id="selection-title">오늘은,<br>누구와 걸을까요<span class="title-dot">?</span></h1>
+    <p class="intro">바쁜 마음은 잠시 내려놓고,<br>작은 친구와 발걸음을 맞춰보세요.</p>
+    <fieldset class="pet-choice"><legend>함께할 친구</legend>
+      <button class="pet-option selected" data-pet="dog" aria-pressed="true"><img src="./pet-icons/dog.svg?v=20261203-icon2" alt="" width="96" height="96" draggable="false"><span>강아지<small>다정한 꼬리 살랑</small></span><i class="choice-dot"></i></button>
+      <button class="pet-option" data-pet="cat" aria-pressed="false"><img src="./pet-icons/cat.svg?v=20261203-icon2" alt="" width="96" height="96" draggable="false"><span>고양이<small>호기심 사뿐사뿐</small></span><i class="choice-dot"></i></button>
+    </fieldset>
+    <section id="appearance" class="appearance" hidden aria-label="반려동물 모습 선택">
+      <button id="back-species" class="back-species">← 강아지·고양이 선택</button>
+      <div class="appearance-heading"><span id="appearance-title">강아지 친구들</span><small>02 / 모습 고르기</small></div>
+      <div id="style-options" class="style-options"></div>
+      <p id="style-description" class="style-description"></p>
+    </section>
+    <div class="name-fields" id="name-fields" hidden>
+    <label class="name-label" for="pet-name">친구의 이름 <span>원하는 이름을 지어주세요</span></label>
+    <input id="pet-name" maxlength="12" value="설기" placeholder="친구의 이름" autocomplete="off">
+    </div>
+    <button id="start" class="primary"><span class="start-label">다음 · 친구의 모습 고르기</span><span>↗</span></button>
+    <p class="welcome-foot"><span>♡</span> 목적지가 없어도 좋은 시간</p>
+  </aside>
+  <aside class="walk-panel" id="walk-panel" hidden>
+    <div class="place-pill" id="place-pill"><span class="live-dot"></span><span id="location">작은 숲의 입구</span></div>
+    <div class="eyebrow"><span></span> OUR LITTLE MOMENT</div>
+    <h1>서두르지 않아도<br>괜찮은 산책<span class="title-dot">.</span></h1>
+    <p class="intro" id="walk-description">작은 발걸음이 곁에 있어요.</p>
+    <div class="companion"><span id="companion-emoji">🐕</span><div><strong id="companion-name">설기</strong><small id="companion-style">말티푸</small><small id="pet-mood">당신 곁에서 행복해요</small><small id="companion-loan" hidden></small></div><button id="change-pet" aria-label="함께할 친구 바꾸기" title="친구 바꾸기">↔</button></div>
+    <div class="walk-stats"><div><span id="steps">0</span><small>걸음</small></div><span class="stats-line"></span><div><span id="duration">00:00</span><small>함께한 시간</small></div></div>
+    <div class="visit-list"><span>오늘의 작은 발견 <small id="discovery-count" aria-label="발견한 장소 0곳, 모두 11곳">0 / 11</small></span><p id="discovery">산책길에서 새로운 풍경을 만나보세요.</p></div>
+  </aside>
+  <div class="map-card"><div class="map-title">작은 공원 지도</div><canvas id="minimap" width="220" height="160" aria-label="공원 지도와 현재 위치"></canvas><div class="map-foot"><i class="map-dot"></i> 나와 친구</div><button id="open-big-map" type="button" aria-haspopup="dialog"><span aria-hidden="true">⤢</span> 지도 크게 보기</button></div>
+  <div class="bottom-note" id="bottom-note"><span>✧</span> 화면을 드래그하면 공원을 둘러볼 수 있어요.</div>
+  <nav class="walk-controls" id="walk-controls" aria-label="산책 도구" hidden>
+    <button id="auto" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18 5 21m7-12-3 5 4 3v5m-3-12 4 3h5m-7-4 3-3 3 2"/><circle cx="17" cy="3.5" r="2"/></svg><span>자동 산책</span></button><i></i>
+    <button id="petting"><svg viewBox="0 0 24 24"><path d="M12 20S3 15 3 8a4 4 0 0 1 7-2l2 2 2-2a4 4 0 0 1 7 2c0 7-9 12-9 12Z"/></svg><span>쓰다듬기</span></button>
+    <button id="rest" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10h16M5 6h14v8H5zm0 8v6m14-6v6M3 17h18"/></svg><span>잠깐 쉬기</span></button>
+    <button id="take-photo" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg><span>사진 찍기</span></button><i></i>
+    <button id="daylight" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg><span>노을 보기</span></button>
+  </nav>
+  <dialog id="photo-studio" aria-labelledby="studio-title">
+    <div class="photo-top">
+      <button id="leave-photo" class="photo-pill"><span aria-hidden="true">←</span><span id="return-label">산책으로</span></button>
+      <button id="see-photos" class="photo-pill" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#album-glyph"/></svg>사진첩</button>
+    </div>
+    <div id="photo-orbit" aria-hidden="true"></div>
+    <div id="photo-shutter" aria-hidden="true"></div>
+    <div class="photo-tray">
+      <div class="photo-tray-heading"><h2 id="studio-title">함께 사진 찍기</h2>
+        <div class="photo-angle"><button id="angle-left" aria-label="왼쪽에서 보기">‹</button><span>구도</span><button id="angle-right" aria-label="오른쪽에서 보기">›</button></div>
+      </div>
+      <p id="photo-status" role="status">포즈를 고르면 사진을 찍어요.</p>
+      <div class="photo-poses"><button data-pose="wave">나란히 찰칵</button><button data-pose="hug">옆에서 꼭 안기</button></div>
+    </div>
+  </dialog>
+  <dialog id="picnic-scene" aria-labelledby="picnic-title">
+    <div class="photo-top"><button id="leave-picnic" class="photo-pill">← 산책으로</button>
+      <button id="picnic-album" class="photo-pill" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#album-glyph"/></svg>사진첩</button></div>
+    <div class="photo-tray"><h2 id="picnic-title">뭐 먹을까요?</h2>
+      <p id="picnic-status" role="status" hidden></p>
+      <div class="photo-poses" id="picnic-lunch"><button data-lunch="gimbap">김밥</button><button data-lunch="sandwich">샌드위치</button></div>
+      <div class="photo-poses" id="picnic-actions" hidden><button id="picnic-photo">사진 남기기</button><button id="picnic-rise">일어나기</button></div>
+    </div>
+  </dialog>
+  <dialog id="photo-album" aria-labelledby="album-title">
+    <header><h2 id="album-title">산책 사진첩</h2><button id="close-album" class="cafe-close" aria-label="사진첩 닫기">×</button></header>
+    <section id="album-list"><section id="album-memories" class="album-memories" aria-labelledby="album-memories-title"><h3 id="album-memories-title">추억 장면</h3><p id="album-memories-note"></p><div id="album-memories-grid"></div></section>
+      <div class="album-tools"><p id="album-count" role="status"></p><label id="album-filter" hidden>함께한 친구 <select id="album-friend"></select></label></div>
+      <div id="album-grid"></div></section>
+    <section id="album-detail" hidden><img id="album-image" alt=""><p id="album-caption"></p>
+      <div><button id="back-to-album">← 사진 목록</button><a id="photo-download" download>기기에 저장</a></div></section>
+  </dialog>
+  <dialog id="big-map" aria-labelledby="big-map-title" aria-describedby="big-map-hint">
+    <button id="big-map-close" class="cafe-close" type="button" aria-label="큰 지도 닫기">×</button>
+    <header class="big-map-head"><h2 id="big-map-title">공원 지도</h2><p id="big-map-count" role="status">발견 0 / 11</p></header>
+    <p id="big-map-hint" class="big-map-hint">장소 이름을 누르면 그곳으로 걸어가요.</p>
+    <div class="big-map-scroll"><div class="big-map-frame"><canvas id="big-map-canvas" width="720" height="760" aria-hidden="true"></canvas><div id="big-map-places"></div></div></div>
+    <p class="big-map-legend"><span class="legend-found"><i class="legend-swatch">✓</i> 발견한 곳</span><span class="legend-new"><i class="legend-swatch"></i> 아직 못 간 곳</span><span><i class="map-dot"></i> 나와 친구</span></p>
+  </dialog>
+  <div class="keyboard-help" id="keyboard-help" hidden><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span>드래그 · 시점 회전</span><span>클릭 · 그곳으로 걷기</span></div>
+  <div id="joystick" aria-label="이동 조이스틱" hidden><div></div></div>
+  <div id="rest-status" class="rest-status" role="status" aria-live="polite" hidden><small id="rest-kicker">벤치로 가는 중</small><strong id="rest-message"></strong><span id="rest-hint">길을 따라 친구와 함께 걸어가요.</span></div>
+  <dialog id="cafe-dialog" aria-labelledby="cafe-title">
+    <button id="cafe-close" class="cafe-close" aria-label="카페 메뉴 닫기">×</button>
+    <div class="eyebrow">FOREST COFFEE HOUSE</div>
+    <h2 id="cafe-title">발견 끝에, 한 잔의 여유</h2>
+    <p class="cafe-intro">친구와 공원을 알아갈수록<br>숲속 카페의 작은 일상이 열려요.</p>
+    <section class="cafe-mission" aria-label="카페 해제 미션"><div><strong>서로 다른 장소 3곳 발견하기</strong><span id="cafe-count">0 / 3</span></div><progress id="cafe-progress" max="3" value="0" aria-label="발견한 장소 수"></progress><p id="cafe-mission-hint" role="status"></p></section>
+    <div id="cafe-stamps" class="cafe-stamps" aria-label="발견 도장"></div>
+    <fieldset class="cafe-drinks"><legend>오늘의 한 잔</legend><label><input type="radio" name="drink" value="coffee" checked><span>☕ 따뜻한 커피<small>고소한 숲속의 여유</small></span></label><label><input type="radio" name="drink" value="tea"><span>♧ 허브차<small>향긋하고 포근하게</small></span></label></fieldset>
+    <button id="cafe-drink" class="primary" disabled>장소 3곳을 발견하면 마실 수 있어요</button>
+    <p class="cafe-local-note">나눔 간식은 매점 옆 바구니에서 꺼낼 수 있어요.</p>
+  </dialog>
+  <button id="cafe-board" class="world-interaction" hidden aria-label="숲속 카페 메뉴판 보기">메뉴판 보기 ↗</button>
+  <button id="picnic-spot" class="world-interaction" hidden aria-haspopup="dialog">피크닉 하기</button>
+  <button id="playground-start" class="world-interaction" hidden aria-haspopup="dialog">장난감 빌리기</button>
+  <button id="playground-return-sign" class="world-interaction" hidden>반납하기</button>
+  <button id="playground-sit" class="world-interaction" hidden>앉기</button>
+  <button id="playground-water" class="world-interaction" hidden>물 먹기</button>
+  <dialog id="playground-booth" aria-labelledby="playground-booth-title">
+    <button id="playground-booth-close" class="cafe-close" type="button" aria-label="대여소 닫기">×</button>
+    <div class="eyebrow">PLAYGROUND TOY HUT</div>
+    <h2 id="playground-booth-title">오늘은 뭐 하고 놀까요?</h2>
+    <p class="cafe-intro"><span id="playground-how"></span><br>장난감을 반납하면 간식 한 봉을 가방에 넣어 드려요.</p>
+    <div id="playground-toys" class="playground-booth-actions" role="group" aria-label="빌릴 장난감">
+      <button type="button" data-toy="tennis">테니스공<small>통통 멀리 튀어요</small></button>
+      <button type="button" data-toy="rubber">고무공<small>말랑하고 가벼워요</small></button>
+      <button type="button" data-toy="mouse" hidden>쥐 장난감 낚싯대<small>살금살금 달아나요</small></button>
+      <button type="button" data-toy="feather" hidden>깃털 낚싯대<small>팔랑팔랑 흔들려요</small></button>
+    </div>
+  </dialog>
+  <div id="playground-controls" aria-label="놀이터 조작" hidden>
+    <p id="playground-hint" role="status"></p>
+    <button id="playground-play" type="button" hidden>놀이 시작</button>
+    <button id="playground-stop" type="button">놀이 마치기</button>
+  </div>
+  <button id="snack-basket" class="world-interaction" hidden aria-label="나눔 간식 바구니 열기">나눔 간식 ♡</button>
+  <dialog id="snack-dialog" aria-labelledby="snack-title"><button id="snack-close" class="cafe-close" aria-label="간식 바구니 닫기">×</button><div class="eyebrow">A LITTLE GIFT</div><h2 id="snack-title">친구에게 건네는 한 입</h2><p class="cafe-intro">공원지기가 놓아둔 반려동물 간식이에요.<br>발견 미션을 채우지 않아도 함께 나눠요.</p><p id="snack-stock" role="status"></p><button id="snack-feed" class="primary">간식 꺼내 친구에게 주기 ♡</button><button id="snack-share" class="cafe-secondary">간식 한 봉 나누기</button><p class="cafe-local-note">바구니의 간식 수는 이 브라우저에서 유지돼요.</p></dialog>
+  <button id="cafe-sip" hidden>☕ 한 모금 더</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <span id="pet-discovery-mark" aria-hidden="true" hidden>!</span>
+  <span id="pet-discovery-status" class="sr-only" role="status"></span>
+  <button id="event-replay" class="event-replay" type="button" aria-haspopup="dialog" hidden>장면 다시 보기</button>
+  <div id="event-scene" class="event-scene" hidden>
+    <div id="event-scene-panel" class="event-scene-panel" role="dialog" aria-modal="true" aria-labelledby="event-scene-title" aria-describedby="event-scene-spoken" tabindex="-1">
+      <h2 id="event-scene-title" class="sr-only"></h2>
+      <div id="event-scene-frame" class="event-scene-frame"><img id="event-scene-still" alt="" width="1120" height="630">
+        <button id="event-scene-skip" class="event-scene-skip" type="button">건너뛰기</button></div>
+      <p id="event-scene-caption" class="event-scene-caption" aria-hidden="true"></p>
+      <p id="event-scene-spoken" class="sr-only" aria-live="polite"></p>
+      <div class="event-scene-actions"><button id="event-scene-continue" class="event-scene-continue" type="button" hidden>계속 걷기<i aria-hidden="true"></i></button></div>
+    </div>
+  </div>
+  <div class="loading" id="loading"><span class="brand-mark" aria-hidden="true"><img src="./logo-paws.svg" alt=""></span><strong>작은 공원에 햇살을 담는 중</strong><span>친구와의 산책을 준비하고 있어요.</span></div>
+  <div class="error" id="error" hidden><strong>공원을 불러오지 못했어요.</strong><p>3D 그래픽을 지원하는 최신 브라우저에서 다시 열어주세요.</p><button onclick="location.reload()">다시 불러오기</button></div>
+</main>
+<script type="module" src="./app.js?v=20261211-scene3"></script>
+</body></html>

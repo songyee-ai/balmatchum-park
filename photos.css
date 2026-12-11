@@ -1,0 +1,102 @@
+#app:has(#photo-studio[open], #picnic-scene[open]) > :not(#world, dialog) { visibility: hidden; }
+#photo-studio, #picnic-scene {
+  position: fixed; inset: 0; margin: 0; box-sizing: border-box;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  padding: 0; border: 0; background: transparent; color: var(--green);
+}
+#photo-studio::backdrop, #picnic-scene::backdrop { background: transparent; }
+.photo-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 0 14px; white-space: nowrap;
+  color: #53684a; background: #fafbf2ed; border: 1px solid #fff; border-radius: 24px;
+  font: inherit; font-size: 12px; backdrop-filter: blur(10px);
+}
+.photo-pill svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.photo-top {
+  position: absolute; z-index: 1; inset: max(24px, env(safe-area-inset-top)) 32px auto;
+  display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+}
+.photo-top button { pointer-events: auto; }
+#photo-orbit { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+#photo-orbit:active { cursor: grabbing; }
+#photo-shutter {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: rgb(255 251 235 / 38%);
+}
+#photo-shutter::after {
+  content: ""; position: absolute; inset: 11% 8%;
+  --corner: linear-gradient(#fffdf5, #fffdf5);
+  background:
+    var(--corner) left top, var(--corner) right top, var(--corner) left bottom, var(--corner) right bottom,
+    var(--corner) left top, var(--corner) right top, var(--corner) left bottom, var(--corner) right bottom;
+  background-size: 24px 2px, 24px 2px, 24px 2px, 24px 2px, 2px 24px, 2px 24px, 2px 24px, 2px 24px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px #34472f66);
+}
+#photo-shutter.is-firing { animation: photo-shutter-release 320ms ease-out; }
+@keyframes photo-shutter-release {
+  0%, 15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #photo-shutter { background: transparent; }
+  #photo-shutter.is-firing { animation: none; opacity: 1; }
+}
+.photo-tray {
+  position: absolute; z-index: 1; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  width: min(360px, calc(100% - 28px)); border-radius: 18px; padding: 10px 16px 14px;
+  border: 1px solid #fff; background: #fafbf3ef; box-shadow: 0 9px 35px #4a604221; backdrop-filter: blur(12px);
+}
+.photo-tray-heading, .album-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.photo-tray h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.6px; }
+.photo-angle, .photo-poses { display: flex; align-items: center; gap: 6px; }
+.photo-angle { font-size: 11px; color: #627456; }
+.photo-angle button {
+  border: 0; border-radius: 50%; width: 36px; height: 36px; font-size: 21px; line-height: 1;
+  background: #eaf0e1; color: #526848;
+}
+#photo-status, #picnic-status { font-size: 12px; color: #67765e; margin: 3px 0 11px; }
+.photo-poses button, #photo-download {
+  flex: 1; border: 0; border-radius: 9px; padding: 11px 8px; background: #61774e; color: #fff;
+  font: inherit; font-size: 12px; text-align: center; text-decoration: none;
+}
+#photo-album {
+  width: min(610px, calc(100% - 32px)); max-height: 88dvh; overscroll-behavior: contain;
+  color: #40513b; background: #f8f8ee; border: 1px solid white; border-radius: 24px; padding: clamp(20px, 4vw, 30px);
+  box-shadow: 0 24px 90px #30412c38;
+}
+#photo-album::backdrop { background: #30412c45; backdrop-filter: blur(4px); }
+#photo-album header, #album-detail > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#album-title { margin: 0 40px 8px 0; font-size: 24px; font-weight: 500; letter-spacing: -1px; }
+.album-tools { padding: 7px 0 14px; flex-wrap: wrap; }
+#album-count { margin: 0; color: #647458; }
+#album-list label, #album-count, #album-caption { font-size: 12px; line-height: 1.6; }
+#album-list label { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
+#album-friend { max-width: 100%; min-width: 0; border: 1px solid #d6dfc8; border-radius: 8px; padding: 7px; color: inherit; background: #fafbf4; font: inherit; }
+#album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(148px, 43%), 1fr)); gap: 10px; }
+#photo-album .photo-card { display: grid; align-content: start; gap: 3px; text-align: left; background: #fdfcf7; border: 1px solid #dde3d3; border-radius: 12px; padding: 6px 6px 10px; }
+.photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #eff1e7; border-radius: 6px; }
+.photo-card strong, .photo-card small { padding: 0 4px; overflow-wrap: anywhere; }
+.photo-card strong { font-size: 13px; margin-top: 4px; }
+.photo-card small { font-size: 11px; color: #6e7d62; }
+#back-to-album { border: none; background: transparent; color: #586d4c; font-size: 12px; padding: 10px 4px; }
+#photo-download { flex: 0 1 auto; padding-inline: 18px; }
+#album-image { margin-top: 14px; display: block; max-width: 100%; max-height: 58dvh; margin-inline: auto; }
+@media (max-width: 760px) {
+  #walk-controls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(360px, calc(100% - 24px)); }
+  #walk-controls > button { min-width: 0; padding-inline: 0; }
+  #walk-controls > i { display: none; }
+  #open-album { min-height: 37px; padding: 0 10px; gap: 4px; font-size: 11px; }
+  .photo-top { inset: max(16px, env(safe-area-inset-top)) 16px auto; }
+  .photo-tray { bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .photo-tray { left: 16px; bottom: 12px; transform: none; width: min(220px, 32vw); padding: 8px 10px; }
+  .photo-top { top: 10px; }
+  .photo-angle { gap: 3px; }
+  .photo-angle button { width: 30px; height: 30px; }
+}
+
+#picnic-title:has(+ #picnic-status[hidden]) { margin-bottom: 12px; }
+
+.map-foot > span:last-child { display: inline; color: #687859; }

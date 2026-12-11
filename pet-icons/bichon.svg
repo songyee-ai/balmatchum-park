@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="비숑">
+<title>비숑</title>
+<path d="M31 63Q28 74 25 77L34 77 32 81Q46 87 61 82L65 78 71 77Q65 71 65 63Z" fill="#e6dfd1"/>
+<path d="M34 78 Q48 84 62 78" fill="none" stroke="#91a180" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 60Q9 58 11 49Q6 43 12 36Q9 29 17 25Q17 17 25 16Q30 9 37 12Q42 6 50 10Q58 7 64 13Q72 12 76 20Q84 21 83 29Q91 35 85 42Q90 50 82 56Q83 65 73 67Q69 76 59 72Q51 79 44 74Q35 79 28 72Q19 73 18 64Z" fill="#f5f0e6" stroke="#d9d1c5" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M17 39Q11 49 20 58Q23 61 27 58Q20 53 23 47Q19 46 17 39Z" fill="#e6ded1"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M17 39Q11 49 20 58Q23 61 27 58Q20 53 23 47Q19 46 17 39Z" fill="#e6ded1"/>
+</g>
+<path d="M25 28q1-6 7-6m3-4q3-4 7-2" fill="none" stroke="#e7dfd2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M25 28q1-6 7-6m3-4q3-4 7-2" fill="none" stroke="#e7dfd2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="36" cy="46" rx="3.55" ry="4" fill="#403a37"/>
+<ellipse cx="35.15" cy="44.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+<g transform="translate(96 0) scale(-1 1)">
+<ellipse cx="36" cy="46" rx="3.55" ry="4" fill="#403a37"/>
+<ellipse cx="35.15" cy="44.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+</g>
+<ellipse cx="48" cy="58" rx="15.5" ry="9.3" fill="#fffbf3"/>
+<path d="M41 59 Q48 65 55 59 Q55 70 48 70 Q41 69 41 59Z" fill="#53453f"/>
+<ellipse cx="48" cy="65.8" rx="3.9" ry="3.7" fill="#da9b91"/>
+<path d="M43 53Q48 51 53 53Q54 56 49 59Q48 60 47 59Q42 56 43 53Z" fill="#493f39"/>
+</svg>

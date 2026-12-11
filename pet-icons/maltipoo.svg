@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="말티푸">
+<title>말티푸</title>
+<path d="M31 63Q28 74 25 77L34 77 32 81Q46 87 61 82L65 78 71 77Q65 71 65 63Z" fill="#c6bab1"/>
+<path d="M34 78 Q48 84 62 78" fill="none" stroke="#91a180" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 26Q19 23 17 32Q10 34 12 43Q7 49 13 55Q13 64 21 63Q27 68 31 60L34 37Z" fill="#b2a69f"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M30 26Q19 23 17 32Q10 34 12 43Q7 49 13 55Q13 64 21 63Q27 68 31 60L34 37Z" fill="#b2a69f"/>
+</g>
+<path d="M21 42Q17 34 23 29Q21 21 29 20Q30 13 37 15Q43 9 49 14Q56 10 62 16Q70 14 72 22Q80 25 75 33Q81 39 75 47Q80 54 72 60Q71 68 63 69Q57 76 49 72Q40 77 34 70Q25 71 24 63Q16 60 20 53Q15 48 21 42Z" fill="#cfc4bb"/>
+<path d="M23 37q-5 3-3 8m6-18q3-5 7-4" fill="none" stroke="#bcafa6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M23 37q-5 3-3 8m6-18q3-5 7-4" fill="none" stroke="#bcafa6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M29 42Q31 32 38 33Q45 37 49 31Q56 36 62 32Q69 35 69 44Q64 56 50 60Q35 58 29 48Z" fill="#dbd1c8"/>
+<ellipse cx="36" cy="44" rx="3.55" ry="4" fill="#443b36"/>
+<ellipse cx="35.15" cy="42.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+<g transform="translate(96 0) scale(-1 1)">
+<ellipse cx="36" cy="44" rx="3.55" ry="4" fill="#443b36"/>
+<ellipse cx="35.15" cy="42.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+</g>
+<ellipse cx="48" cy="58" rx="15.5" ry="9.3" fill="#eee5dc"/>
+<path d="M41 59 Q48 65 55 59 Q55 70 48 70 Q41 69 41 59Z" fill="#53453f"/>
+<ellipse cx="48" cy="65.8" rx="3.9" ry="3.7" fill="#da9b91"/>
+<path d="M43 53Q48 51 53 53Q54 56 49 59Q48 60 47 59Q42 56 43 53Z" fill="#493f39"/>
+</svg>

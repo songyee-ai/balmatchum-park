@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="강아지">
+<title>강아지</title>
+<path d="M31 63Q28 74 25 77L34 77 32 81Q46 87 61 82L65 78 71 77Q65 71 65 63Z" fill="#e4d2ad"/>
+<path d="M34 78 Q48 84 62 78" fill="none" stroke="#91a180" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31 25Q21 20 16 29Q12 37 11 50Q10 59 16 66Q23 71 28 64Q32 58 33 49Z" fill="#b98c5e"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M31 25Q21 20 16 29Q12 37 11 50Q10 59 16 66Q23 71 28 64Q32 58 33 49Z" fill="#b98c5e"/>
+</g>
+<path d="M23 40Q24 25 37 21Q51 17 64 23Q73 28 73 41L71 55Q65 63 60 69Q55 75 48 76Q38 74 34 67Q25 62 24 53Z" fill="#f1dfbb"/>
+<path d="M18 35q-4 12-2 19" fill="none" stroke="#9c7349" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M18 35q-4 12-2 19" fill="none" stroke="#9c7349" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="35" cy="43" rx="3.55" ry="4" fill="#494036"/>
+<ellipse cx="34.15" cy="41.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+<g transform="translate(96 0) scale(-1 1)">
+<ellipse cx="35" cy="43" rx="3.55" ry="4" fill="#494036"/>
+<ellipse cx="34.15" cy="41.55" rx="0.95" ry="1.05" fill="#fffaf1"/>
+</g>
+<ellipse cx="48" cy="60" rx="15.5" ry="9.3" fill="#fff6e4"/>
+<path d="M41 61 Q48 67 55 61 Q55 72 48 72 Q41 71 41 61Z" fill="#53453f"/>
+<ellipse cx="48" cy="67.8" rx="3.9" ry="3.7" fill="#da9b91"/>
+<path d="M43 55Q48 53 53 55Q54 58 49 61Q48 62 47 61Q42 58 43 55Z" fill="#493f39"/>
+</svg>

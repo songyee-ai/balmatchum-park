@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="치즈">
+<title>치즈</title>
+<path d="M33 62Q32 72 28 77Q34 82 48 84Q61 83 68 77Q64 68 63 62Z" fill="#dfaa70"/>
+<path d="M39 66Q49 70 58 65L57 76L49 83L39 76Z" fill="#fcf1dd"/>
+<path d="M34 77Q47.5 83 62 77" fill="none" stroke="#ac9db4" stroke-width="3.15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 40Q17 27 20 13Q21 9 24 12Q35 18 40 29L36 38Z" fill="#dfa568"/>
+<path d="M26 29Q23 23 23 17Q29 21 34 29Z" fill="#dda69a"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M24 40Q17 27 20 13Q21 9 24 12Q35 18 40 29L36 38Z" fill="#dfa568"/>
+<path d="M26 29Q23 23 23 17Q29 21 34 29Z" fill="#dda69a"/>
+</g>
+<path d="M20 43Q21 28 35 25Q48 21 62 25Q77 29 76 45Q79 58 66 66Q56 72 47 72Q32 70 24 63Q16 56 20 43Z" fill="#eab578"/>
+<path d="M36 26Q39 25 41 26L43 36Q38 32 36 26ZM45 24Q48 23 51 24L48 35ZM55 26Q58 25 61 26Q59 32 53 36Z" fill="#c58c55"/>
+<path d="M21 43Q28 44 32 48Q25 48 20 46ZM20 51Q27 51 33 55Q26 55 21 54Z" fill="#c58c55"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M21 43Q28 44 32 48Q25 48 20 46ZM20 51Q27 51 33 55Q26 55 21 54Z" fill="#c58c55"/>
+</g>
+<path d="M48 34Q50 43 55 48Q64 50 68 55Q68 64 58 69Q48 75 39 70Q28 65 27 57Q32 51 40 49Q44 44 48 34Z" fill="#f9f2e7"/>
+<path d="M30.5 48q4.8-5.8 10 0" fill="none" stroke="#664c38" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(96 0) scale(-1 1)">
+<path d="M30.5 48q4.8-5.8 10 0" fill="none" stroke="#664c38" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="43" cy="58" rx="7.2" ry="5.6" fill="#fff3df"/>
+<ellipse cx="53" cy="58" rx="7.2" ry="5.6" fill="#fff3df"/>
+<path d="M44.1 54.2Q47.8 52.5 51.9 54.2Q52.1 56 48 58.2Q43.9 56 44.1 54.2Z" fill="#c28c8d"/>
+<path d="M48 57.8v2.3q-2 3.2-5 1.4m5-1.4q2 3.2 5 1.4" fill="none" stroke="#8d7271" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
