@@ -1,3 +1,19 @@
+import {bridgeDeck,bridgePoint,island,insidePark} from './park-data.js?v=20261215-hills';
+
+// Route through both landings instead of letting a grid diagonal graze a railing.
+// A single straight segment between landings keeps both companions on the deck.
+export function findParkPath(start,destination,valid){
+  const side=p=>bridgeDeck(p.x,p.z)?'deck':insidePark(p.x,p.z,island)?'island':'shore';
+  const from=side(start),to=side(destination);
+  if(from===to)return from==='deck'?(valid(destination.x,destination.z)?[destination]:[]):findPath(start,destination,valid);
+  const landing=which=>bridgePoint(which==='island'?-.055:1.055);
+  const lead=from==='deck'?[]:findPath(start,landing(from),valid);
+  if(from!=='deck'&&!lead.length)return [];
+  if(to==='deck')return valid(destination.x,destination.z)?[...lead,destination]:[];
+  const exit=landing(to);
+  const tail=findPath(exit,destination,valid);
+  return tail.length?[...lead,exit,...tail]:[];
+}
 // A* uses the same clearance check for diagonals and their adjoining cells.
 export function findPath(start,destination,validPosition){
   if(!validPosition(destination.x,destination.z))return [];
@@ -26,7 +42,7 @@ export function nearestReachableBench(position,benches,validPosition,pointForBen
     for(const [x,z] of [[0,2.4],[-1.2,2.4],[1.2,2.4],[0,3.1],[-1.8,2.1],[1.8,2.1]]){
       const approach=pointForBench(bench,x,z);
       if(!validPosition(approach.x,approach.z))continue;
-      const path=findPath(position,approach,validPosition);if(path.length)return {bench,approach,path};
+      const path=findParkPath(position,approach,validPosition);if(path.length)return {bench,approach,path};
     }
   }
   return null;

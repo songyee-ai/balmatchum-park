@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {playgroundSite,insidePlayground,terrainHeight} from './park-data.js?v=20261212-signs4';
+import {clampField,playgroundSite,insidePlayground,terrainHeight} from './park-data.js?v=20261215-hills';
 
 const up=new THREE.Vector3(0,1,0);
 // A thrown ball must land this far inside the fence and this far from the walker.
@@ -18,10 +18,7 @@ const mouseTail=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
 // so the rules can be checked without three.js. Only the walker's own friend ever
 // touches the ball; the others follow part of the way and stop to watch.
 export const visitorRules={ballShare:.5,ballMax:3.5,ballKeep:2.2,wandNear:2.75,wandFar:3.25,friendKeep:1.8,spacing:1.4,inset:1.2};
-const keepOnField=({x,z})=>({
-  x:Math.min(playgroundSite.x+playgroundSite.rx-visitorRules.inset,Math.max(playgroundSite.x-playgroundSite.rx+visitorRules.inset,x)),
-  z:Math.min(playgroundSite.z+playgroundSite.rz-visitorRules.inset,Math.max(playgroundSite.z-playgroundSite.rz+visitorRules.inset,z))
-});
+const keepOnField=({x,z})=>clampField(x,z,visitorRules.inset);
 // Where a visitor that stood at `from` when the ball was thrown stops to watch it land.
 export function visitorBallSpot(from,ball){
   const {ballShare,ballMax,ballKeep}=visitorRules;
@@ -91,7 +88,7 @@ export function createPlayground({scene,ball,cylinder,reducedMotion}){
   const edgeShape=new THREE.Shape([new THREE.Vector2(-edgeX,-edgeZ),new THREE.Vector2(edgeX,-edgeZ),new THREE.Vector2(edgeX,edgeZ),new THREE.Vector2(-edgeX,edgeZ)]);
   edgeShape.holes.push(new THREE.Path([new THREE.Vector2(-edgeX+band,-edgeZ+band),new THREE.Vector2(-edgeX+band,edgeZ-band),new THREE.Vector2(edgeX-band,edgeZ-band),new THREE.Vector2(edgeX-band,-edgeZ+band)]));
   const fieldEdge=new THREE.Mesh(new THREE.ShapeGeometry(edgeShape),rangeMaterial);
-  fieldEdge.rotation.x=-Math.PI/2;fieldEdge.position.set(playgroundSite.x,.1,playgroundSite.z);scene.add(fieldEdge);
+  fieldEdge.rotation.set(-Math.PI/2,-playgroundSite.angle,0,'YXZ');fieldEdge.position.set(playgroundSite.x,.1,playgroundSite.z);scene.add(fieldEdge);
   let play=null;
 
   function stop(){
@@ -121,8 +118,7 @@ export function createPlayground({scene,ball,cylinder,reducedMotion}){
 
   function setCatAim(forward,side){
     const {origin,yaw}=play,sin=Math.sin(yaw),cos=Math.cos(yaw),inset=1.2;
-    const x=THREE.MathUtils.clamp(origin.x+sin*forward+cos*side,playgroundSite.x-playgroundSite.rx+inset,playgroundSite.x+playgroundSite.rx-inset);
-    const z=THREE.MathUtils.clamp(origin.z+cos*forward-sin*side,playgroundSite.z-playgroundSite.rz+inset,playgroundSite.z+playgroundSite.rz-inset);
+    const {x,z}=clampField(origin.x+sin*forward+cos*side,origin.z+cos*forward-sin*side,inset);
     catAim.set(x,terrainHeight(x,z)+.48,z);
   }
 

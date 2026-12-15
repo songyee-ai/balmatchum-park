@@ -182,10 +182,12 @@
 #big-map::backdrop{background:#30412c45;backdrop-filter:blur(4px)}
 .big-map-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-right:40px}
 .big-map-head h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-1px}
+#map-label-toggle{margin-left:auto;border:1px solid #c6d1ba;background:#fafbf4;color:#4d6243;border-radius:14px;padding:5px 9px;font-size:11px}
+#map-label-toggle:hover{background:#e5edd8}
 #big-map-count{margin:0;padding:3px 10px;border-radius:12px;background:#e5edd8;color:#526e3e;font-size:12px;font-variant-numeric:tabular-nums}
 .big-map-hint{margin:6px 0 12px;font-size:12px;color:#6b7660}
 .big-map-scroll{flex:1 1 auto;min-height:0;overflow:auto;border-radius:16px;background:#eef2e4}
-.big-map-frame{position:relative;width:min(calc(92vw - 50px),calc((100dvh - 170px) * .947));aspect-ratio:720/760}
+.big-map-frame{position:relative;min-width:620px;width:min(calc(92vw - 50px),calc((100dvh - 170px) * .947));aspect-ratio:720/760}
 .big-map-frame canvas{display:block;width:100%;height:100%}
 #big-map-places{position:absolute;inset:0}
 .big-map-place{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border:1.5px dashed #a9b49a;border-radius:15px;background:#fafbf3eb;color:#56634b;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #3e573b1a}
@@ -196,6 +198,9 @@
 .big-map-place[data-kind=mat]{min-height:24px;padding:2px 8px;border:1px solid #d6c9b2;background:#fdfaf1e6;color:#6a5f4d;font-size:11px}
 .big-map-place[data-anchor=up]{transform:translate(-50%,-100%)}
 .big-map-place[data-anchor=down]{transform:translate(-50%,0)}
+.big-map-place[data-anchor=island-mat]{transform:translate(-73%,-100%)}
+.big-map-place[data-anchor=lake]{transform:translate(-56%,-82%)}
+.big-map-place[data-anchor=flower]{transform:translate(-32%,-50%)}
 .big-map-place[data-anchor=up-left]{transform:translate(-90%,-100%)}
 .big-map-place[data-anchor=down-right]{transform:translate(-10%,0)}
 .big-map-place[data-anchor=right]{transform:translate(-20%,-50%)}
@@ -212,7 +217,7 @@
   .big-map-head h2{font-size:20px}
   /* On a phone the map keeps a readable size and scrolls inside the dialog. */
   .big-map-scroll{width:calc(92vw - 34px)}
-  .big-map-frame{width:560px}
+  .big-map-frame{width:620px}
 }
 
 .pet-option small{white-space:nowrap;max-width:none}
@@ -283,3 +288,54 @@ a.primary[hidden]{display:none}
 #about-feedback[hidden]{display:none}
 .about-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:20px}
 .about-row .about-maker,.about-row #about-pending{margin:0;white-space:nowrap}
+
+#app:has(#boat-ride[open]) > :not(#world,#boat-ride){visibility:hidden}
+/* The ride panel is a non-modal layer: only its cards take pointer input, so the
+   scene behind stays draggable for the free view. */
+#boat-ride[open]{position:fixed;inset:0;display:block;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;color:var(--green);z-index:9}
+#boat-ride[open]>*{pointer-events:auto}
+#boat-ride .boat-map{position:absolute;top:max(22px,env(safe-area-inset-top));right:22px;width:178px;padding:10px 10px 8px;border:1px solid #fff;border-radius:18px;background:#fcfcf0e8;box-shadow:0 6px 26px #38584c1c;backdrop-filter:blur(10px)}
+#boat-ride .boat-map span{display:flex;align-items:center;gap:5px;font-size:11px;color:#5e7254;margin:0 2px 6px}
+#boat-ride .boat-map i{width:7px;height:7px;border-radius:50%;background:#4f6a46;margin-left:auto;box-shadow:0 0 0 2px #fffdf2}
+#boat-ride .boat-map canvas{display:block;width:100%;aspect-ratio:320/288;border-radius:11px;background:#e2e9d2}
+#boat-ride .boat-bar{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border:1px solid #fff;border-radius:24px;background:#fcfcf0f2;box-shadow:0 6px 30px #38584c20;max-width:calc(100% - 20px)}
+#boat-ride .boat-info{width:168px;min-width:0}
+#boat-ride .boat-hint{display:block;font-size:10px;color:#82937a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#boat-ride strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#354234;font-size:14px;font-weight:500;margin:3px 0 6px}
+#boat-ride progress{display:block;appearance:none;border:0;border-radius:5px;overflow:hidden;width:100%;height:5px;accent-color:#79966b}
+#boat-ride progress[hidden]{display:none}
+#boat-ride progress::-webkit-progress-bar{background:#dce4d0}
+#boat-ride progress::-webkit-progress-value{background:#79966b}
+#boat-ride .boat-tools{display:flex;gap:4px}
+#boat-ride .boat-tools>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;height:54px;padding:4px 8px;border:0;border-radius:16px;background:#eef2e4;color:#4f6546;font-size:11px;white-space:nowrap}
+#boat-ride .boat-tools>button.boat-return{background:#52694a;color:#fff}
+#boat-ride .boat-tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Auto and manual share one light pill; the chosen half turns white. Both halves
+   are as tall as the other buttons and carry an icon above the label. */
+#boat-ride .boat-mode{display:flex;border-radius:16px;background:#eef2e4}
+#boat-ride .boat-mode button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:56px;height:54px;padding:4px 8px;border:0;border-radius:16px;background:transparent;color:#7d8d73;font-size:11px;white-space:nowrap}
+#boat-ride .boat-mode button[aria-pressed=true]{background:#fff;color:#3f5538;font-weight:600;box-shadow:inset 0 0 0 1.5px #cfdcc2}
+#boat-ride .boat-mode svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#boat-ride .boat-tools button:focus-visible{outline:2px solid #90ae81;outline-offset:2px}
+#boat-ride .boat-stick{position:absolute;left:22px;bottom:118px;width:104px;height:104px;border-radius:50%;background:#fcfff066;border:1px solid #fffc;touch-action:none;backdrop-filter:blur(4px)}
+#boat-ride .boat-stick>div{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#6f8a62c4;border:2px solid #f2f7ea;pointer-events:none}
+@media(max-width:560px){
+  #boat-ride .boat-map{top:max(14px,env(safe-area-inset-top));right:12px;width:132px;padding:7px 7px 6px;border-radius:14px}
+  #boat-ride .boat-map span{font-size:10px;margin-bottom:4px}
+  #boat-ride .boat-bar{gap:8px;padding:6px 6px 6px 14px;bottom:max(16px,env(safe-area-inset-bottom))}
+  #boat-ride .boat-info{width:112px}
+  #boat-ride strong{font-size:12px}
+  #boat-ride .boat-tools>button{min-width:50px;height:50px;padding:4px 5px;font-size:10px}
+  #boat-ride .boat-mode button{min-width:46px;height:50px;padding:4px 5px;font-size:10px}
+  #boat-ride .boat-stick{left:16px;bottom:96px}
+}
+
+/* Keep the narrow bridge and both walkers visible in portrait mode. */
+@media(max-width:760px){
+  #app.on-bridge .vignette{opacity:.18}
+  #app.on-bridge .walk-panel>:not(.place-pill):not(.companion),
+  #app.on-bridge .companion>div,#app.on-bridge .map-card>:not(button){display:none}
+  #app.on-bridge .companion{display:flex;width:fit-content;margin-top:8px;padding:5px;gap:5px}
+  #app.on-bridge .map-card{padding:5px;height:auto}
+  #app.on-bridge #open-big-map{margin:0}
+}

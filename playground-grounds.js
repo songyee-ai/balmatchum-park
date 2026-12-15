@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261212-signs4';
+import {fieldWorld,playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261215-hills';
 
 // A chalkboard stand built and lettered like the cafe menu board (same frame, board
 // colour, type sizes and line positions), so the two read as one family of signs.
@@ -20,6 +20,7 @@ function standingSign({x,z,rotation},box){
 export function buildPlaygroundGrounds({scene,box,ball,cylinder,mat}){
   const field=new THREE.PlaneGeometry(site.rx*2,site.rz*2,88,64);
   field.rotateX(-Math.PI/2);
+  field.rotateY(-site.angle);
   field.translate(site.x,0,site.z);
   const points=field.attributes.position;
   for(let i=0;i<points.count;i++)points.setY(i,terrainHeight(points.getX(i),points.getZ(i))+.048);
@@ -29,13 +30,15 @@ export function buildPlaygroundGrounds({scene,box,ball,cylinder,mat}){
   scene.add(lawn);
   const left=site.x-site.rx,right=site.x+site.rx,top=site.z-site.rz,bottom=site.z+site.rz;
   function fence(ax,az,bx,bz){
+    const a=fieldWorld(ax,az),b=fieldWorld(bx,bz);
+    ax=a.x;az=a.z;bx=b.x;bz=b.z;
     const length=Math.hypot(bx-ax,bz-az),panels=Math.ceil(length/2.65),step=length/panels;
     const rail=new THREE.Group();rail.position.set(ax,0,az);rail.rotation.y=-Math.atan2(bz-az,bx-ax);scene.add(rail);
     for(let i=0;i<=panels;i++)box('#9f7953',[i*step,.63,0],[.18,1.26,.19],rail);
     for(const y of [.47,.91])box('#bd9969',[length/2,y,0],[length,.14,.11],rail);
   }
   fence(left,top,right,top);fence(left,bottom,right,bottom);fence(left,top,left,bottom);
-  fence(right,top,right,site.entryZ-site.gateHalf);fence(right,site.entryZ+site.gateHalf,right,bottom);
+  fence(right,top,right,site.localGateZ-site.gateHalf);fence(right,site.localGateZ+site.gateHalf,right,bottom);
 
   // The hut carries no lettering: the toys on its counter show what it lends. The roof
   // stops short of the counter so the default camera sees the display from above.

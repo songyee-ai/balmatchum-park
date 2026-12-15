@@ -11,7 +11,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export const walkerUrl=new URL('./models/walker.glb?v=20261212-walker23',import.meta.url).href;
+export const walkerUrl=new URL('./models/walker.glb?v=20261215-tailored1',import.meta.url).href;
 const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker23`,import.meta.url).href;
 let pending=null;
 export const loadWalker=()=>pending||(pending=new GLTFLoader().loadAsync(walkerUrl).catch(error=>{pending=null;throw error;}));
@@ -68,6 +68,7 @@ export function dressWalker(person,gltf){
     if(!shapes)return;
     const rate=shown==='blink'||shaped==='blink'||dt>=1?1:1-Math.exp(-dt*16);shaped=shown;
     for(const [name,index] of Object.entries(shapes.morphTargetDictionary)){
+      if(name==='hemL'||name==='hemR')continue;
       const now=shapes.morphTargetInfluences[index];
       shapes.morphTargetInfluences[index]=now+((name===shown?1:0)-now)*rate;
     }
@@ -85,9 +86,9 @@ export function dressWalker(person,gltf){
   Object.assign(person,{
     rigged:true,head,legs,knees,arms,
     metrics:{
-      upper,lower,handReach:.09,crouch:(thigh+shin)*.62,
-      hang:{x:wristRest.x*.93,y:wristRest.y-.03,lift:.07,swing:.24},
-      lap:()=>[hip.x*1.5,hip.y+model.position.y+.2,hip.z+thigh*.72],
+      upper,lower,handReach:.09,crouch:(thigh+shin)*.54,
+      hang:{x:wristRest.x*.93,get y(){return wristRest.y+model.position.y-.03;},lift:.07,swing:.24},
+      lap:()=>[hip.x*1.32,hip.y+model.position.y+.292,hip.z+thigh*.86],
       sip:()=>({from:[-hip.x*2,hip.y+model.position.y+.34,hip.z+thigh*.7],to:[mouth.x-.05,mouth.y+model.position.y-.1,mouth.z+.13]}),
       wave:[-(shoulderRest.x+.44),wristRest.y,shoulderRest.y+.3-wristRest.y,.2],
       // Where the shoulder joint is now, in the same space as the wrist targets.
@@ -127,6 +128,9 @@ export function dressWalker(person,gltf){
         const moving=knees[i].rotation.x<.2&&Math.abs(swing)<.8?THREE.MathUtils.clamp(-rate*.22,0,.85):0;
         bend[i]=THREE.MathUtils.lerp(bend[i],moving,1-Math.exp(-dt*14));
         const hipTurn=swing-fold-bend[i]*.35,kneeTurn=knees[i].rotation.x+fold*2+bend[i];
+        // Keep the rolled cuffs outside the thighs through a squat or seat transition.
+        const hem=shapes?.morphTargetDictionary['hem'+tag];
+        if(hem!==undefined)shapes.morphTargetInfluences[hem]=THREE.MathUtils.smoothstep(-hipTurn,.72,Math.PI/2);
         turn('thigh.'+tag,about(Z,legs[i].rotation.z).multiply(about(X,hipTurn)));turn('shin.'+tag,about(X,kneeTurn));
         // The shoe stays flat on the ground once the knee is folded (sitting, crouching).
         const flat=THREE.MathUtils.smoothstep(knees[i].rotation.x+fold*2,.25,.9);

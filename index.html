@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>발맞춤 · 함께 걷는 작은 공원</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=20261212-about5">
+  <link rel="stylesheet" href="./style.css?v=20261215-boat2">
   <link rel="stylesheet" href="./photos.css?v=20261212-signs4">
 </head>
 <body>
@@ -110,7 +110,7 @@
   </dialog>
   <dialog id="big-map" aria-labelledby="big-map-title" aria-describedby="big-map-hint">
     <button id="big-map-close" class="cafe-close" type="button" aria-label="큰 지도 닫기">×</button>
-    <header class="big-map-head"><h2 id="big-map-title">공원 지도</h2><p id="big-map-count" role="status">발견 0 / 11</p></header>
+    <header class="big-map-head"><h2 id="big-map-title">공원 지도</h2><p id="big-map-count" role="status">발견 0 / 11</p><button id="map-label-toggle" type="button" aria-controls="big-map-places">이름 숨기기</button></header>
     <p id="big-map-hint" class="big-map-hint">장소 이름을 누르면 그곳으로 걸어가요.</p>
     <div class="big-map-scroll"><div class="big-map-frame"><canvas id="big-map-canvas" width="720" height="760" aria-hidden="true"></canvas><div id="big-map-places"></div></div></div>
     <p class="big-map-legend"><span class="legend-found"><i class="legend-swatch">✓</i> 발견한 곳</span><span class="legend-new"><i class="legend-swatch"></i> 아직 못 간 곳</span><span><i class="map-dot"></i> 나와 친구</span></p>
@@ -130,6 +130,19 @@
     <p class="cafe-local-note">나눔 간식은 매점 옆 바구니에서 꺼낼 수 있어요.</p>
   </dialog>
   <button id="cafe-board" class="world-interaction" hidden aria-label="숲속 카페 메뉴판 보기">메뉴판 보기 ↗</button>
+  <button id="board-boat" class="world-interaction" hidden aria-haspopup="dialog">오리배 타기</button>
+  <dialog id="boat-ride" aria-label="친구와 오리배 타기">
+    <div class="boat-map"><span>호수 지도 <i aria-hidden="true"></i> 여기</span><canvas width="320" height="288" role="img" aria-label="호수 지도와 오리배의 현재 위치"></canvas></div>
+    <div class="boat-bar">
+      <div class="boat-info"><span class="boat-hint"></span><strong></strong><progress value="0" max="1" aria-label="오리배 진행률"></progress></div>
+      <div class="boat-tools">
+        <div class="boat-mode" role="group" aria-label="운행 방식"><button type="button" data-mode="auto" aria-pressed="true">자동</button><button type="button" data-mode="manual" aria-pressed="false">수동</button></div>
+        <button type="button" class="boat-view" aria-label="기본 시점으로 고정" hidden></button>
+        <button type="button" class="boat-return" aria-label="오리배에서 내리기"></button>
+      </div>
+    </div>
+    <div class="boat-stick" aria-hidden="true" hidden><div></div></div>
+  </dialog>
   <button id="picnic-spot" class="world-interaction" hidden aria-haspopup="dialog">피크닉 하기</button>
   <button id="playground-start" class="world-interaction" hidden aria-haspopup="dialog">장난감 빌리기</button>
   <button id="playground-sit" class="world-interaction" hidden>앉기</button>
@@ -182,5 +195,5 @@
   <div class="loading" id="loading"><span class="brand-mark" aria-hidden="true"><img src="./logo-paws.svg" alt=""></span><strong>작은 공원에 햇살을 담는 중</strong><span>친구와의 산책을 준비하고 있어요.</span></div>
   <div class="error" id="error" hidden><strong>공원을 불러오지 못했어요.</strong><p>3D 그래픽을 지원하는 최신 브라우저에서 다시 열어주세요.</p><button onclick="location.reload()">다시 불러오기</button></div>
 </main>
-<script type="module" src="./app.js?v=20261212-walker24"></script>
+<script type="module" src="./app.js?v=20261215-tailored1"></script>
 </body></html>

@@ -1,18 +1,21 @@
+import {setupBoatRide} from './boat-ride.js?v=20261215-moon';
+import {createDuckFamily} from './duck-family.js?v=20261215-boat2';
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
-import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261203-park1';
-import {boundary,woodlandEdge,northwestPlantings,trails,junctions,waterAreas,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261212-signs4';
-import {findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261202-sound1';
+import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261215-hills';
+import {buildLake} from './lake-scene.js?v=20261215-moon';
+import {boatFits,duckLoop,sunsetHill,companionHill,pergolaSite,gazeboSite,fountainSite,birchGrove,trailCurve,shore,island,bridge,lakeCourse,bridgeCoords,bridgePoint,bridgeDeck,bridgeApproach,inLake,fieldWorld,borderTrees,boundary,woodlandEdge,trails,junctions,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261215-moon';
+import {findParkPath as findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261215-hills';
 import {solveArm} from './arm-pose.js?v=20261202-sound1';
-import {loadWalker,dressWalker} from './rigged-walker.js?v=20261212-walker23';
+import {loadWalker,dressWalker} from './rigged-walker.js?v=20261215-tailored1';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
 import {createTreeFade} from './tree-fade.js?v=20261212-signs4';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
 import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
 import {setupPicnic} from './picnic.js?v=20261212-signs4';
-import {setupWalkPhotos} from './walk-photos.js?v=20261211-hug2';
-import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261212-signs4';
-import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261212-signs4';
+import {setupWalkPhotos} from './walk-photos.js?v=20261215-hills';
+import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261215-hills';
+import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261215-hills';
 import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-names3';
 
 const $ = id => document.getElementById(id);
@@ -52,7 +55,7 @@ scene.fog = new THREE.Fog('#e8eede', 68, 130);
 const camera = new THREE.OrthographicCamera(-40, 40, 25, -25, .1, 230);
 const minWalkZoom=.75,maxWalkZoom=1.8;
 let cameraYaw = .55, cameraPitch = .76, zoom = 1;
-let restBlend=0,seatProgress=0;
+let restBlend=0,seatProgress=0,bridgeView=0;
 // On a playground spectator bench the view starts behind the bench and can then be
 // turned by dragging; these offsets are added to that starting view.
 let spectateYaw=0,spectatePitch=0;
@@ -107,13 +110,16 @@ const landShape=new THREE.Shape();
 boundary.forEach((p,i)=>i?landShape.lineTo(p.x,-p.z):landShape.moveTo(p.x,-p.z));landShape.closePath();
 const land=mesh(new THREE.ExtrudeGeometry(landShape,{depth:1.1,bevelEnabled:false,steps:1}),mat('#bacb9d'),[0,-1.12,0],null,scene,false);land.rotation.x=-Math.PI/2;
 const surface=mesh(new THREE.ShapeGeometry(landShape),mat('#c5d2ad'),[0,0,0],null,scene,false);surface.rotation.x=-Math.PI/2;
-const hillGeometry=new THREE.PlaneGeometry(13.6,13.6,44,44);hillGeometry.rotateX(-Math.PI/2);hillGeometry.translate(30,0,20);
-const hillVertices=hillGeometry.attributes.position;
-for(let i=0;i<hillVertices.count;i++)hillVertices.setY(i,terrainHeight(hillVertices.getX(i),hillVertices.getZ(i))-.005);
-hillGeometry.computeVertexNormals();mesh(hillGeometry,mat('#b5c895'),null,null,scene,false);
+for(const site of [sunsetHill,companionHill]){
+  const geo=new THREE.PlaneGeometry(site.r*2,site.r*2,72,72);
+  geo.rotateX(-Math.PI/2);geo.translate(site.x,0,site.z);
+  const v=geo.attributes.position;
+  for(let i=0;i<v.count;i++)v.setY(i,terrainHeight(v.getX(i),v.getZ(i))-.005);
+  geo.computeVertexNormals();mesh(geo,mat(site===sunsetHill?'#d4c995':'#b5c895'),null,null,scene,false);
+}
 disk('#c7d3ae', 2, 0, 30, 27, .005);
-const trailCurves=trails.map(t=>new THREE.CatmullRomCurve3(t.points.map(p=>new THREE.Vector3(p[0],0,p[1])),!!t.closed,'catmullrom',.2));
-const playgroundPath=new THREE.CatmullRomCurve3(playgroundApproach.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'catmullrom',.2);
+const trailCurves=trails.map(t=>trailCurve(t.points));
+const playgroundPath=trailCurve(playgroundApproach);
 const playgroundPathSamples=playgroundPath.getPoints(70);
 // Every trail piece shares one colour, one height and one material, and each
 // junction is closed with a round cap of the road's own width, so the network
@@ -122,20 +128,26 @@ const trailColor='#ede3cc',trailLift=.045;
 const trailWidth=t=>t.id.startsWith('main')?3.4:2.85;
 // Lamps, signposts and trees that would stand on a road are set on its edge instead:
 // the nearest point where the road gives way to grass, and a little past it.
-const roadMeshes=[],roadRay=new THREE.Raycaster(),roadRayFrom=new THREE.Vector3(),roadRayDown=new THREE.Vector3(0,-1,0);
-function onRoad(x,z){roadRay.set(roadRayFrom.set(x,40,z),roadRayDown);return roadMeshes.some(road=>roadRay.intersectObject(road,false).length>0);}
-function besideRoad(x,z,margin=.15){
-  if(!onRoad(x,z))return [x,z];
-  for(let r=.1;r<4.5;r+=.1)for(let i=0;i<32;i++){
-    const angle=i*Math.PI/16,dx=Math.cos(angle),dz=Math.sin(angle);
-    if(onRoad(x+dx*r,z+dz*r))continue;
-    const px=x+dx*(r+margin),pz=z+dz*(r+margin);
-    return onRoad(px,pz)?[x+dx*r,z+dz*r]:[px,pz];
+// Use the same sampled bands for the map and scenery clearance, including spur paths.
+function onRoad(x,z,margin=0){
+  return roadBands.some(({points,r,minX,maxX,minZ,maxZ})=>{
+    const d=r+margin+.025;
+    return x>=minX-d&&x<=maxX+d&&z>=minZ-d&&z<=maxZ+d&&points.some(p=>(x-p.x)**2+(z-p.z)**2<d*d);
+  });
+}
+function besideRoad(x,z,margin=.55){
+  if(!onRoad(x,z,margin))return [x,z];
+  for(let r=.1;r<6;r+=.1)for(let i=0;i<32;i++){
+    const angle=i*Math.PI/16,px=x+Math.cos(angle)*r,pz=z+Math.sin(angle)*r;
+    if(!onRoad(px,pz,margin))return [px,pz];
   }
   return [x,z];
 }
 function trailMesh(vertices,indices){
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();const road=mesh(geo,mat(trailColor,{side:THREE.DoubleSide}),null,null,scene,false);roadMeshes.push(road);return road;
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  return mesh(geo,mat(trailColor,{side:THREE.DoubleSide}),null,null,scene,false);
 }
 function ribbon(curve,width){
   // Several strips across the width keep the road on top of the curved hill.
@@ -159,10 +171,30 @@ function trailCap(x,z,radius){
 trailCurves.forEach((curve,i)=>ribbon(curve,trailWidth(trails[i])));
 const trailSamples=trailCurves.map(c=>c.getPoints(Math.max(24,Math.ceil(c.getLength()*4))).map(p=>p.setY(terrainHeight(p.x,p.z))));
 Object.entries(junctions).forEach(([id,[x,z]])=>{const widths=trails.filter(t=>t.from===id||t.to===id).map(trailWidth);if(widths.length)trailCap(x,z,Math.max(...widths)/2);});
-const landscapeTrailSamples=trailSamples.filter((_,i)=>!trails[i].id.startsWith('north-')&&!['picnic-rv','picnic-vp'].includes(trails[i].id));
+const cafeDoor=cafePoint(0,4.2);
+const pathsToPlaces=[bridgeApproach,[[22,-40],[20,-43],[18,-44.5]],
+  [[-32,9],[-34,8],[cafeDoor.x,cafeDoor.z]]];
+const extraPaths=pathsToPlaces.map(trailCurve);
+const extraWidths=[2.85,2.85,2.5];
+extraPaths.forEach((c,i)=>{
+  ribbon(c,extraWidths[i]);
+  for(const p of [c.getPoint(0),c.getPoint(1)])trailCap(p.x,p.z,extraWidths[i]/2);
+});
+const roadBands=[...trailCurves,...extraPaths,playgroundPath].map((c,i)=>{
+  const points=c.getSpacedPoints(Math.ceil(c.getLength()*5)),xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+  const width=trails[i]?trailWidth(trails[i]):extraWidths[i-trails.length]??1.65;
+  return {points,r:width/2,minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
+});
+const landscapeTrailSamples=roadBands.map(b=>b.points);
 function nearTrail(x,z,clearance=2.4){return landscapeTrailSamples.some(points=>points.some(p=>Math.hypot(x-p.x,z-p.z)<clearance));}
-function reservedForExistingLandscape(x,z,clearance=4){return (x>-49&&x<-31&&z>-10&&z<14)||landscapeAreaReserved(x,z,clearance);}
+function reservedForExistingLandscape(x,z,clearance=4){
+  return [sunsetHill,companionHill,fountainSite].some(h=>Math.hypot(x-h.x,z-h.z)<h.r+1.5)||reservedForCafe(x,z)||reservedForPicnic(x,z)||(x>-58&&x<-31&&z>-10&&z<14)||landscapeAreaReserved(x,z,clearance)||
+    inLake(x,z)||bridgeDeck(x,z,-2)||Math.hypot(x+32,z+23)<5.4||
+    shore.some(p=>Math.hypot(x-p.x,z-p.z)<2.75)||picnicMats.some(([a,b])=>Math.hypot(a-x,b-z)<4.3);
+}
 const obstacles = [];
+const stoneCandidates=[],stones=[],plantFootprints=[];
+function addStone(color,[x,y,z],scale){stoneCandidates.push({color,x,y,z,scale,r:Math.max(scale[0],scale[2])});}
 const benches=[];
 const portraitOccluders=[];
 function protectPlaygroundPlanting(x,z){
@@ -190,6 +222,8 @@ function tree(x, z, size = 1, variant = 0, explicitPlanting=false) {
   const spot=variant===2&&gateBlossomGrove(x,z)?null:movePlaygroundPlant(x,z);
   if(!spot){random();random();return;}
   [x,z]=besideRoad(...spot,.35*size);
+  if(!explicitPlanting&&(reservedForExistingLandscape(x,z)||nearTrail(x,z,2.5)||
+    obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<2.6))){random();random();return;}
   const g = new THREE.Group(); g.position.set(x, terrainHeight(x,z), z); g.rotation.y = random()*6.28; g.scale.setScalar(size); scene.add(g);
   portraitOccluders.push(g);
   duskLighting.registerTree(g);fadeTrees.push(g);
@@ -217,6 +251,8 @@ function bush(x,z,s=1,color='#9aad7a') {
   const spot=movePlaygroundPlant(x,z);
   if(!spot)return new THREE.Group();
   [x,z]=spot;
+  if(onRoad(x,z,1.5*s)||reservedForCafe(x,z))return new THREE.Group();
+  plantFootprints.push({x,z,r:1.5*s});
   const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);portraitOccluders.push(g);
   ball(color,[0,.55*s,0],[1.05*s,.75*s,.85*s],g);
   ball(color,[.65*s,.4*s,.2*s],[.7*s,.55*s,.6*s],g);
@@ -239,35 +275,29 @@ for(let i=0;i<5;i++) {
 }
 for(let i=0;i<25;i++) {
   const a=i/25*Math.PI*2;if(reservedForExistingLandscape(-7+Math.sin(a)*7.1,-3+Math.cos(a)*5.25))continue;
-  ball(i%2?'#c9c6b3':'#b8bba7',[-7+Math.sin(a)*7.1,.21,-3+Math.cos(a)*5.25],[rand(.3,.7),rand(.2,.45),rand(.3,.6)]);
+  addStone(i%2?'#c9c6b3':'#b8bba7',[-7+Math.sin(a)*7.1,.21,-3+Math.cos(a)*5.25],[rand(.3,.7),rand(.2,.45),rand(.3,.6)]);
 }
 for(let i=0;i<13;i++) {
   const x=-7+rand(-4.8,4.8),z=-3+rand(-3.1,3.1);
+  plantFootprints.push({x,z,r:.45});
   disk('#89ae7e',x,z,.44,.35,.13);
   if(i%3===0){ball('#edd4d0',[x,.22,z],[.18,.15,.18]);ball('#f4e6bc',[x,.31,z],[.07,.07,.07]);}
 }
 for(let i=0;i<35;i++) {
   const a=rand(0,Math.PI*2),x=-7+Math.sin(a)*7.2,z=-3+Math.cos(a)*5.5;
   if(reservedForExistingLandscape(x,z))continue;
+  plantFootprints.push({x,z,r:.55});
   for(let j=0;j<3;j++){const reed=cylinder('#81976b',[x+j*.12,.45+rand(0,.2),z],[.025,rand(.7,1.1),.025]);reed.rotation.z=rand(-.25,.25);}
 }
 
-// A second, larger body of water, with three hand-modelled duck pedal boats.
-disk('#a8bc97',3,-30,10.2,8.1,.035);disk('#ddd7bf',3,-30,9.7,7.6,.055);
-disk('#86bfc2',3,-30,8.9,6.8,.08);disk('#a7d5cc',1,-31,5.1,4,.09,.24);
-const duckBoats=[];
-for(const [x,z,yaw,color] of [[-.8,-29,.6,'#c6bed1'],[6,-33,-.7,'#d9bd9e'],[7.5,-27,1.3,'#a4bfb5']]){
-  const g=new THREE.Group();g.position.set(x,.1,z);g.rotation.y=yaw;scene.add(g);
-  ball('#f4efdb',[0,.26,0],[1.12,.3,.72],g);ball('#b8c8be',[0,.46,-.13],[.7,.09,.45],g);
-  box('#c1a783',[-.36,.61,-.22],[.43,.22,.43],g);box('#c1a783',[.36,.61,-.22],[.43,.22,.43],g);
-  cylinder('#f6f0df',[0,.92,.56],[.2,1.15,.22],g);ball('#f9f4e5',[0,1.51,.64],[.4,.36,.4],g);
-  box('#d6a25f',[0,1.44,1.02],[.34,.14,.38],g);[-1,1].forEach(s=>ball('#53544a',[s*.3,1.57,.86],[.04,.05,.035],g));
-  [-.62,.62].forEach(x=>[-.65,.2].forEach(z=>cylinder('#e3dfc8',[x,1.08,z],[.025,1.03,.025],g)));
-  box(color,[0,1.63,-.27],[1.48,.13,1.18],g);duckBoats.push({g,x,z,yaw});
-}
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2;if(reservedForExistingLandscape(3+Math.sin(a)*9.5,-30+Math.cos(a)*7.4))continue;ball(i%2?'#c2c4b1':'#b2b9a3',[3+Math.sin(a)*9.5,.2,-30+Math.cos(a)*7.4],[.4,.24,.35]);}
-for(let i=0;i<7;i++){
-  const ring=mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:'#d7ece0',transparent:true,opacity:.25,depthWrite:false}),[3+rand(-6,6),.12,-30+rand(-4,4)],null,scene,false);ring.rotation.x=-Math.PI/2;ripples.push(ring);
+const {surface:lakeSurface,rideBoat,duckBoats,boards,arch,bridgeLamps}=buildLake({addStone,scene,mesh,mat,box,ball,cylinder});
+const islandTrees=[[8,-46,.8,0],[13,-52,.9,1],[19,-53,.84,2],[25,-47,.75,0],[12,-40,.68,1]];
+for(const [x,z,size,variant] of islandTrees)tree(x,z,size,variant,true);
+for(let i=0;i<27;i++){
+  const p=shore[i*5],x=p.x*.88+2,z=p.z*.88-5;
+  if(!inLake(x,z))continue;
+  const ring=mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:'#d7ece0',transparent:true,opacity:.25,depthWrite:false}),[x,.12,z],null,scene,false);
+  ring.rotation.x=-Math.PI/2;ripples.push(ring);
 }
 // Jetty and mooring posts on the south shore; the water remains non-walkable.
 const lakeJetty=woodenDecks[1];
@@ -290,11 +320,15 @@ const pondDeck=woodenDecks[0];
 for(let i=0;i<11;i++)box(i%2?'#c0aa87':'#c8b392',[pondDeck.x-1.75+i*.35,.16,pondDeck.z],[.32,.22,pondDeck.hz*2]);
 
 // Branch destinations: a birch grove, picnic garden, and sunset terrace.
-disk('#bdcda0',-32,-22,8,8,.012);disk('#c2cda0',27,-19,8,7,.012);disk('#cbbf99',25,26,8,6,.015);
-for(let i=0;i<13;i++){
-  const x=-34+rand(-7,7),z=-24+rand(-7,7);if(nearTrail(x,z,2.5)||reservedForExistingLandscape(x,z))continue;
+disk('#bdcda0',birchGrove.x,birchGrove.z,11,12,.012);
+const birches=[];
+for(let i=0;i<75;i++){
+  const x=birchGrove.x+rand(-10,10),z=birchGrove.z+rand(-10,10);
+  if(nearTrail(x,z,2.65)||reservedForExistingLandscape(x,z)||protectPlaygroundPlanting(x,z)||
+    obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<3.15))continue;
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);portraitOccluders.push(g);
   duskLighting.registerTree(g);fadeTrees.push(g);
+  birches.push([x,z,.82,0]);
   cylinder('#e6e0c9',[0,2.6,0],[.15,5.2,.15],g);
   for(let j=0;j<5;j++){const bark=box('#9e9e87',[0,1+j*.75,.14],[.16,.07,.025],g,false);bark.rotation.z=.1;}
   ball('#adc18d',[0,5.6,0],[1.2,1.5,1.2],g);ball('#bdcc9d',[.7,5.9,0],[1,1.3,1],g);obstacles.push({x,z,r:.35});
@@ -309,7 +343,7 @@ for(const [x,z,c,name] of picnicMats){
   cylinder('#b39575',[-.5,.3,-.3],[.25,.5,.25],folded);
   picnicSpots.push({x,z,color:c,name,folded});
 }
-const pergola=new THREE.Group();pergola.position.set(24,0,29);pergola.rotation.y=-.5;scene.add(pergola);
+const pergola=place(pergolaSite.x,pergolaSite.z);pergola.rotation.y=pergolaSite.rotation;
 [-3,3].forEach(x=>[-1.7,1.7].forEach(z=>box('#b9a37f',[x,2,z],[.18,4,.18],pergola)));
 for(let i=0;i<9;i++)box('#c9b594',[-3.2+i*.8,4.1,0],[.18,.16,4.2],pergola);
 for(let i=0;i<10;i++)ball('#aabb89',[-3+i*.65,4.27,-1.8],[.5,.25,.45],pergola);
@@ -334,21 +368,35 @@ flowerMeshes.forEach((m,i)=>{m.count=flowerCounts[i];});
 
 // Places to linger fill the connected circuits, with sightlines kept clear.
 function place(x,z){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);return g;}
-const statue=place(29,22);
+const statue=place(companionHill.x,companionHill.z);
 box('#c7c5b1',[0,.3,0],[2,.6,1.8],statue);cylinder('#d8d4c0',[0,.78,0],[.72,.4,.72],statue);
 const bronze='#a5afa0';
 ball(bronze,[-.34,1.5,0],[.35,.58,.37],statue);ball(bronze,[-.34,2.12,.12],[.3,.3,.29],statue);
 [-1,1].forEach(s=>ball(bronze,[-.34+s*.28,2.05,.06],[.09,.2,.14],statue));
 ball(bronze,[.4,1.4,0],[.27,.43,.28],statue);ball(bronze,[.4,1.92,.12],[.26,.24,.25],statue);
 [-1,1].forEach(s=>mesh(new THREE.ConeGeometry(.11,.26,4),mat(bronze),[.4+s*.17,2.15,.1],[1,1,1],statue));
-obstacles.push({x:29,z:22,r:1.1});
-const gazebo=place(-30,36);gazebo.rotation.y=-.25;cylinder('#d9c9aa',[0,.12,0],[3.5,.24,3.5],gazebo);
+obstacles.push({x:companionHill.x,z:companionHill.z,r:1.36});
+const gazebo=place(gazeboSite.x,gazeboSite.z);gazebo.rotation.y=gazeboSite.rotation;cylinder('#d9c9aa',[0,.12,0],[3.5,.24,3.5],gazebo);
 for(let i=0;i<6;i++){const a=i/6*6.28;cylinder('#b29b79',[Math.sin(a)*2.9,1.9,Math.cos(a)*2.9],[.1,3.6,.1],gazebo);}
 mesh(new THREE.ConeGeometry(4,1.6,6),mat('#91a184'),[0,4.35,0],[1,1,1],gazebo);
 portraitOccluders.push(gazebo);
-const fountain=place(42,3);cylinder('#c5c9b8',[0,.32,0],[1.75,.64,1.75],fountain);cylinder('#a5d1c9',[0,.65,0],[1.5,.035,1.5],fountain);
-cylinder('#dad8c5',[0,1.05,0],[.25,.8,.25],fountain);ball('#b7dcd4',[0,1.7,0],[.15,.4,.15],fountain);obstacles.push({x:42,z:3,r:1.8});
-const fountainDrops=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const b=ball('#c1e2da',[42+Math.sin(a)*.8,1.1,3+Math.cos(a)*.8],[.045,.14,.045],scene,false);fountainDrops.push({b,a});}
+const fountain=place(fountainSite.x,fountainSite.z),basin=fountainSite.r;
+cylinder('#c5c9b8',[0,.33,0],[basin,.66,basin],fountain);
+cylinder('#ede3cb',[0,.69,0],[basin,.17,basin],fountain);
+cylinder('#91cfc9',[0,.79,0],[basin-.36,.04,basin-.36],fountain);
+cylinder('#dad8c5',[0,1.35,0],[.55,1.12,.55],fountain);
+cylinder('#ede3cb',[0,1.93,0],[1.45,.23,1.45],fountain);
+cylinder('#a5dcd6',[0,2.06,0],[1.32,.04,1.32],fountain);
+ball('#c9eee4',[0,2.48,0],[.25,.84,.25],fountain);
+obstacles.push({...fountainSite});
+const fountainDrops=[];
+for(let i=0;i<10;i++){
+  const a=i*Math.PI/5,point=(r,y)=>new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r);
+  const jet=new THREE.QuadraticBezierCurve3(point(.8,2.06),point(2.3,3.85),point(3.25,.81));
+  mesh(new THREE.TubeGeometry(jet,20,.05,6,false),mat('#c5e9e4'),null,null,fountain,false);
+  fountainDrops.push({jet,b:ball('#effff8',[0,0,0],[.08,.11,.08],fountain,false)});
+}
+
 // All picnic tables belong to the one outer meadow picnic zone.
 disk('#cbd3aa',picnicZone.x,picnicZone.z,picnicZone.rx,picnicZone.rz,.018);
 // Picnic tables, planters, and scattered hydrangeas off the walking lanes.
@@ -370,7 +418,7 @@ const extraStems=new THREE.InstancedMesh(cylinderGeo,mat('#96ab7a'),450);scene.a
 let extraCount=0;
 for(let i=0;i<650;i++){
   const x=rand(-43,45),z=rand(-43,42);if(!insidePark(x,z,woodlandEdge)||inWater(x,z)||nearTrail(x,z,2)||reservedForExistingLandscape(x,z,2.8))continue;
-  if(extraCount>=450)break;dummy.position.set(x,.3+terrainHeight(x,z),z);dummy.scale.set(.13,.15,.13);dummy.updateMatrix();extraFlowers.setMatrixAt(extraCount,dummy.matrix);
+  if(extraCount>=450)break;plantFootprints.push({x,z,r:.16});dummy.position.set(x,.3+terrainHeight(x,z),z);dummy.scale.set(.13,.15,.13);dummy.updateMatrix();extraFlowers.setMatrixAt(extraCount,dummy.matrix);
   dummy.position.y=.15+terrainHeight(x,z);dummy.scale.set(.025,.3,.025);dummy.updateMatrix();extraStems.setMatrixAt(extraCount++,dummy.matrix);
 }extraFlowers.count=extraStems.count=extraCount;
 // Patches of grass and small flowers outside the path.
@@ -378,14 +426,16 @@ const tuftMesh=new THREE.InstancedMesh(new THREE.ConeGeometry(.085,.36,4),mat('#
 for(let i=0;i<420;i++) {
   const x=rand(-32,32),z=rand(-29,29),radius=Math.sqrt(x*x/576+z*z/324);
   dummy.position.set(x,.14,z);
-  const valid=!inWater(x,z)&&!nearTrail(x,z,1.8)&&!reservedForExistingLandscape(x,z,2.5);
+  const valid=!inWater(x,z)&&!nearTrail(x,z,1.95)&&!reservedForExistingLandscape(x,z,2.5);
   dummy.position.y=.14+terrainHeight(x,z);
+  if(valid)plantFootprints.push({x,z,r:.15});
   dummy.scale.setScalar(valid?rand(.65,1.7):0);dummy.rotation.y=rand(0,6);dummy.updateMatrix();tuftMesh.setMatrixAt(i,dummy.matrix);
 }
 const parkLamps=[];
 function lamp(x,z) {
   if(reservedForExistingLandscape(x,z))return;
   [x,z]=besideRoad(x,z);
+  if(inWater(x,z)||onRoad(x,z,.5))return;
   const root=place(x,z);
   parkLamps.push(root);
   cylinder('#7a836c',[0,1.35,0],[.065,2.7,.065],root);
@@ -400,9 +450,9 @@ const landscapeSeed=seed;
 cafeTreeSites.forEach((t,i)=>tree(t.x,t.z,t.size,i===2?1:0,true));
 // A pine grove, white clover and flowering trees give each clearing its own view.
 [[-26,-58,.96],[-24,-63,1.1],[-16,-63,.85],[-31,-53,1.2]].forEach(([x,z,size])=>tree(x,z,size,1));
-[[17,-66,.9],[27,-64,1.05],[29,-60,.9]].forEach(([x,z,size])=>tree(x,z,size,2));
+[[16,-79,.9],[27,-78,1.05],[31,-74,.9]].forEach(([x,z,size])=>tree(x,z,size,2));
 // Batch the clover leaves and flowers so the meadow adds just two draw calls.
-const cloverBeds=[[-4,-65],[5,-65],[4,-67],[-2,-68]];
+const cloverBeds=[[-9,-70],[2,-74],[4,-75],[-2,-76]];
 const cloverCount=cloverBeds.length*7;
 const cloverLeaves=new THREE.InstancedMesh(flowerGeo,mat('#89a47c'),cloverCount*3);
 const cloverFlowers=new THREE.InstancedMesh(flowerGeo,mat('#f2eed7'),cloverCount);
@@ -422,12 +472,12 @@ for(const [x,z] of cloverBeds){
   }
 }
 scene.add(cloverLeaves,cloverFlowers);
-lamp(-10,-54.5);lamp(13,-57);
-northwestPlantings.forEach(([x,z,size,variant])=>{if(!protectPlaygroundPlanting(x,z))tree(x,z,size,variant);});
+lamp(-10,-54.5);lamp(13,-77);
+borderTrees.forEach(([x,z,size,variant],i)=>tree(x,z,size,i%11===0?2:variant,true));
 seed=landscapeSeed;
 duskLighting.decorateTrees(trailSamples);
 for(const node of ['B','E','F','H','R','N']){
-  const [x,z]=junctions[node];if(reservedForExistingLandscape(x+2.2,z+1.8))continue;const g=place(...besideRoad(x+2.2,z+1.8));cylinder('#b29e7c',[0,1.2,0],[.07,2.4,.07],g);
+  const [x,z]=junctions[node];if(reservedForExistingLandscape(x+2.2,z+1.8))continue;const g=place(...besideRoad(x+2.2,z+1.8,.92));cylinder('#b29e7c',[0,1.2,0],[.07,2.4,.07],g);
   const a=box('#d4c5a2',[.15,2.1,0],[1.3,.27,.09],g);a.rotation.z=.08;
   const b=box('#b4bf9c',[-.15,1.65,0],[1.3,.27,.09],g);b.rotation.z=-.08;
 }
@@ -436,6 +486,17 @@ box('#ab9675',[-2.5,1.8,26],[.22,3.6,.22]);box('#ab9675',[2.5,1.8,26],[.22,3.6,.
 box('#af9d7d',[0,3.5,26],[5.6,.25,.35]);
 for(let i=0;i<8;i++)ball('#a8b98b',[-2.5+i*.7,3.68+Math.sin(i)*.12,26],[.5,.3,.35]);
 
+// Check the entire stone footprint after nearby furniture and plants are known.
+const shoreKeepouts=[...plantFootprints,...obstacles,...parkLamps.map(({position})=>({...position,r:.5})),
+  ...picnicMats.map(([x,z])=>({x,z,r:2.8})),...duckBoats.map(({x,z})=>({x,z,r:2.8}))];
+for(const stone of stoneCandidates){
+  const {x,y,z,r,color,scale}=stone,pad=r+.22;
+  if(onRoad(x,z,pad)||bridgeDeck(x,z,-pad-.3)||
+    woodenDecks.some(d=>Math.abs(x-d.x)<d.hx+pad&&Math.abs(z-d.z)<d.hz+pad)||
+    shoreKeepouts.some(o=>Math.hypot(x-o.x,z-o.z)<pad+(o.bench?2.5:o.r))||
+    stones.some(o=>Math.hypot(x-o.x,z-o.z)<pad+o.r))continue;
+  stones.push(stone);ball(color,[x,y,z],scale);
+}
 const worldLabels=[];
 const treeFade=createTreeFade({THREE,trees:fadeTrees,camera,reducedMotion});
 const treeFadeTargets=[new THREE.Vector3(),new THREE.Vector3()];
@@ -459,24 +520,26 @@ textSprite('수돗가',playgroundWater.x,1.75,playgroundWater.z,.63);
 ribbon(playgroundPath,1.65).position.y=.006;
 // The forecourt in front of the gate, hut and signs: a rounded patch of path.
 {
-  const {x,z,hx,hz}=playgroundPlaza,round=1.4,shape=new THREE.Shape();
+  const {hx,hz}=playgroundPlaza,x=0,z=0,round=1.4,shape=new THREE.Shape();
   shape.moveTo(x-hx+round,-(z-hz));
   shape.lineTo(x+hx-round,-(z-hz));shape.absarc(x+hx-round,-(z-hz)-round,round,Math.PI/2,0,true);
   shape.lineTo(x+hx,-(z+hz)+round);shape.absarc(x+hx-round,-(z+hz)+round,round,0,-Math.PI/2,true);
   shape.lineTo(x-hx+round,-(z+hz));shape.absarc(x-hx+round,-(z+hz)+round,round,-Math.PI/2,-Math.PI,true);
   shape.lineTo(x-hx,-(z-hz)-round);shape.absarc(x-hx+round,-(z-hz)-round,round,Math.PI,Math.PI/2,true);
-  mesh(new THREE.ShapeGeometry(shape,6),mat(trailColor),[0,trailLift+.008,0],null,scene,false).rotation.x=-Math.PI/2;
+  mesh(new THREE.ShapeGeometry(shape,6),mat(trailColor),[playgroundPlaza.x,trailLift+.008,playgroundPlaza.z],null,scene,false)
+    .rotation.set(-Math.PI/2,playgroundPlaza.rotation,0,'YXZ');
 }
 forestCafe.setSnacks(cafeSnacks);
 // A clear little connector from the existing meadow loop to the cafe terrace.
-const cafeDoor=cafePoint(0,4.2);
-ribbon(new THREE.CatmullRomCurve3([new THREE.Vector3(-32,0,9),new THREE.Vector3(-34,0,8),new THREE.Vector3(cafeDoor.x,0,cafeDoor.z)]),2.5);
-trailCap(-32,9,1.25);trailCap(cafeDoor.x,cafeDoor.z,1.25);
+
 textSprite('숲속 카페',cafeBuilding.x,4.1,cafeBuilding.z,.95);
 textSprite('연꽃 연못',-8,2.0,-5,.9);textSprite('바람 꽃밭',10,1.8,-4,.9);textSprite('햇살 쉼터',11,2.6,10,.9);
 textSprite('발맞춤 공원',0,2.8,26,.8,'#e9e5d4','#6a7659');
-textSprite('자작나무 숲길',-31,2.3,-23,1.1);textSprite('만남의 광장',picnicZone.x,2,picnicZone.z,1.1);textSprite('노을 언덕',26,4.9,28,1.1);textSprite('들꽃 오솔길',-31,2,21,1.1);
-textSprite('오리배 호수',3,2.6,-31,1.25);textSprite('동행의 언덕',29,terrainHeight(29,22)+3.8,22,1.1);textSprite('숲정자',-30,5.6,36,1);textSprite('물빛 분수',42,2.7,3,1);
+textSprite('자작나무 숲길',birchGrove.x,2.3,birchGrove.z,1.1);textSprite('만남의 광장',picnicZone.x,2,picnicZone.z,1.1);textSprite('노을 언덕',sunsetHill.x,sunsetHill.height+5.4,sunsetHill.z,1.1);textSprite('들꽃 오솔길',-31,2,21,1.1);
+textSprite('오리배 호수',2,2.6,-34,1.25);
+const bridgeLabel=textSprite('구름다리',26.5,7.4,-30.5,1);
+textSprite('숲섬',16,3.2,-46,1);
+textSprite('동행의 언덕',companionHill.x,companionHill.height+3.8,companionHill.z,1.1);textSprite('숲정자',-32,5.6,-23,1);textSprite('물빛 분수',fountainSite.x,4.3,fountainSite.z,1);
 
 function makeHuman() {
   const g=new THREE.Group();scene.add(g);
@@ -840,7 +903,7 @@ document.addEventListener('visibilitychange',()=>{
 
 const keys=new Set(),movementKeys=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
 addEventListener('keydown',event=>{
-  if(event.target instanceof HTMLInputElement||!state.started||photos.active()||picnic.active()||$('cafe-dialog').open||$('snack-dialog').open||$('playground-booth').open||$('big-map').open||eventScene.busy())return;
+  if(boatRide.active()||event.target instanceof HTMLInputElement||!state.started||photos.active()||picnic.active()||$('cafe-dialog').open||$('snack-dialog').open||$('playground-booth').open||$('big-map').open||eventScene.busy())return;
   const key=event.key.toLowerCase();
   if(playground.active()&&key==='escape'){event.preventDefault();endPlayground();return;}
   if(petDiscovery&&key==='escape'){event.preventDefault();endPetDiscovery();return;}
@@ -863,7 +926,7 @@ function playgroundPoint(event){
   return raycaster.ray.intersectPlane(groundPlane,new THREE.Vector3());
 }
 renderer.domElement.addEventListener('pointerdown',event=>{
-  if(event.button!==0)return;
+  if(boatRide.active()||event.button!==0)return;
   renderer.domElement.setPointerCapture(event.pointerId);
   if(playground.active()){
     if(playgroundPointer===null){
@@ -880,6 +943,7 @@ renderer.domElement.addEventListener('pointerdown',event=>{
   drag={x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false};
 });
 renderer.domElement.addEventListener('pointermove',event=>{
+  if(boatRide.active())return;
   if(playgroundPointer===event.pointerId){
     const point=playgroundPoint(event);
     if(point&&playground.active()?.cat)playground.aimCat(point);
@@ -899,6 +963,7 @@ renderer.domElement.addEventListener('pointermove',event=>{
   drag.lastX=event.clientX;drag.lastY=event.clientY;
 });
 renderer.domElement.addEventListener('pointerup',event=>{
+  if(boatRide.active()){drag=null;return;}
   if(playgroundPointer===event.pointerId){
     playgroundPointer=null;
     const point=playgroundPoint(event);
@@ -916,9 +981,10 @@ renderer.domElement.addEventListener('pointerup',event=>{
       if(matDistance(mat)<=picnicReach)openPicnic(mat);else walkToMat(mat);
       drag=null;return;
     }
-    if(raycaster.ray.intersectPlane(groundPlane,point)){
+    const deckHit=raycaster.intersectObjects(boards,false)[0];
+    if(deckHit?point.copy(deckHit.point):raycaster.ray.intersectPlane(groundPlane,point)){
       if(!insidePark(point.x,point.z)||inPond(point.x,point.z)){toast('공원 안의 산책길을 골라주세요.');}
-      else{setAuto(false);setRest(false);state.target=point;marker.position.set(point.x,.14,point.z);marker.visible=true;}
+      else{setAuto(false);setRest(false);state.target=point;marker.position.set(point.x,terrainHeight(point.x,point.z)+.14,point.z);marker.visible=true;}
     }
   }
   drag=null;
@@ -933,7 +999,7 @@ if(new URLSearchParams(location.search).has('inspect'))window.parkInspect=(z=6,p
 // Also for checking: the park's own objects, so a pose can be set up without walking there.
 if(window.parkInspect)window.parkDebug={showScene:(breed,sceneId)=>eventScene.play(breed,sceneId),memory:()=>memory,state,person,scene,obstacles,parkLamps,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
   playground:playground.active,camera,get water(){return {elapsed:parkWaterElapsed,fill:parkWaterFill,drinking:parkDrinkAt!==null};}};
-renderer.domElement.addEventListener('wheel',event=>{event.preventDefault();changeZoom(zoom-event.deltaY*.0005);},{passive:false});
+renderer.domElement.addEventListener('wheel',event=>{if(boatRide.active())return;event.preventDefault();changeZoom(zoom-event.deltaY*.0005);},{passive:false});
 const touchMove=new THREE.Vector2();
 const joystick=$('joystick'),knob=joystick.firstElementChild;
 function joystickMove(event){const rect=joystick.getBoundingClientRect(),x=event.clientX-(rect.left+rect.width/2),y=event.clientY-(rect.top+rect.height/2),length=Math.max(30,Math.hypot(x,y));touchMove.set(x/length,-y/length);knob.style.transform=`translate(${x/length*28}px,${y/length*28}px)`;}
@@ -953,6 +1019,8 @@ function planRoute(destination){
   return route.length>0;
 }
 let plannedTarget=null;
+const mapTrees=[...borderTrees,...birches,...islandTrees];
+const courseLine=Array.from({length:100},(_,i)=>lakeCourse(i/100));
 const minimap=$('minimap'),mapContext=minimap.getContext('2d');
 const xs=boundary.map(p=>p.x),zs=boundary.map(p=>p.z);
 const mapCenterX=(Math.min(...xs)+Math.max(...xs))/2,mapCenterZ=(Math.min(...zs)+Math.max(...zs))/2;
@@ -966,19 +1034,46 @@ minimap.addEventListener('click',event=>{
   const hitRadius=(event.pointerType==='touch'?11:5)*minimap.width/(rect.width*mapScale);
   if(Math.hypot(mat.x-x,mat.z-z)<=hitRadius){walkToMat(mat);return;}
   if(!validPosition(x,z)){toast('지도에서 산책길이나 빈 마당을 골라주세요.');return;}
-  setAuto(false);setRest(false);state.target=new THREE.Vector3(x,0,z);marker.position.set(x,.14,z);marker.visible=true;
+  setAuto(false);setRest(false);state.target=new THREE.Vector3(x,0,z);marker.position.set(x,terrainHeight(x,z)+.14,z);marker.visible=true;
 });
 // The minimap and the large map share one drawing; each passes its own canvas context and scale.
 function drawMap(ctx=mapContext,scale=mapScale){
   const w=ctx.canvas.width,h=ctx.canvas.height;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-mapCenterX,-mapCenterZ);
   ctx.fillStyle='#e2e9d2';ctx.beginPath();boundary.forEach((p,i)=>i?ctx.lineTo(p.x,p.z):ctx.moveTo(p.x,p.z));ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#fbf5df';ctx.lineWidth=3.1;trailSamples.forEach(points=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.z):ctx.moveTo(p.x,p.z));ctx.stroke();});
-  ctx.lineWidth=1.65;ctx.beginPath();playgroundPathSamples.forEach((p,i)=>i?ctx.lineTo(p.x,p.z):ctx.moveTo(p.x,p.z));ctx.stroke();
+  for(const h of [sunsetHill,companionHill,fountainSite]){
+    ctx.fillStyle=h===sunsetHill?'#e1ca94':h===companionHill?'#b1c998':'#89c4c1';
+    ctx.beginPath();ctx.arc(h.x,h.z,h.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#798b6c';ctx.fillRect(companionHill.x-1,companionHill.z-1,2,2);
+  ctx.strokeStyle='#fff9e8';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(fountainSite.x,fountainSite.z,2,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#fbf5df';ctx.lineCap='round';ctx.lineJoin='round';
+  for(const {points,r} of roadBands){
+    ctx.lineWidth=r*2;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.z):ctx.moveTo(p.x,p.z));ctx.stroke();
+  }
   ctx.fillStyle='#add1c6';ctx.beginPath();ctx.ellipse(-7,-3,7,5,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#8fc2c2';ctx.beginPath();ctx.ellipse(3,-30,9,7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#a9bd8c';ctx.beginPath();ctx.arc(30,20,6.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#798b6c';ctx.fillRect(28.5,20.5,2,2);
+  ctx.fillStyle='#8fc2c2';ctx.beginPath();
+  for(const polygon of [shore,island]){
+    polygon.forEach(({x,z},i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.closePath();
+  }
+  ctx.fill('evenodd');
+  if(ctx!==mapContext){
+    ctx.save();ctx.strokeStyle='#387e7b';ctx.lineWidth=1.5/scale;
+    ctx.setLineDash([4/scale,4/scale]);ctx.beginPath();
+    courseLine.forEach(({x,z},i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.closePath();ctx.stroke();ctx.restore();
+  }
+  ctx.save();ctx.translate(bridge.x,bridge.z);ctx.rotate(-bridge.yaw);
+  ctx.fillStyle='#b18657';ctx.fillRect(-bridge.half,0,2*bridge.half,bridge.length);
+  ctx.fillStyle='#f9deb1';ctx.fillRect(-1.85,0,3.7,bridge.length);ctx.restore();
+  ctx.fillStyle='#b18657';
+  for(const d of woodenDecks)ctx.fillRect(d.x-d.hx,d.z-d.hz,d.hx*2,d.hz*2);
+  if(ctx!==mapContext){
+    ctx.fillStyle='#a3ab99';
+    for(const {x,z,r} of stones){ctx.beginPath();ctx.arc(x,z,r,0,Math.PI*2);ctx.fill();}
+  }
   ctx.fillStyle='#d1c4ce';ctx.beginPath();ctx.ellipse(10,-3,4.5,3.7,0,0,Math.PI*2);ctx.fill();
-  for(let i=0;i<22;i++){const p=boundary[Math.floor(i/22*boundary.length)];ctx.fillStyle=i%3?'#b1c397':'#c2cda3';ctx.beginPath();ctx.arc(p.x*.9,p.z*.9,2.1,0,6.28);ctx.fill();}
+  for(const [x,z,size,variant] of mapTrees){
+    ctx.fillStyle=variant?'#adc397':'#c0d19f';ctx.beginPath();ctx.arc(x,z,size*1.8,0,Math.PI*2);ctx.fill();
+  }
   benches.forEach(b=>{ctx.save();ctx.translate(b.x,b.z);ctx.rotate(-b.rotation);ctx.fillStyle='#b79e7c';ctx.fillRect(-2.2,-.5,4.4,1);ctx.restore();});
   ctx.save();ctx.translate(cafeBuilding.x,cafeBuilding.z);ctx.rotate(-cafeBuilding.rotation);ctx.fillStyle='#8a9b70';ctx.fillRect(-2.8,-1.8,5.6,3.6);ctx.restore();ctx.fillStyle='#c4b18a';for(const t of cafeTables){ctx.beginPath();ctx.arc(t.x,t.z,1.25,0,Math.PI*2);ctx.fill();}for(const [x,z]of picnicTables)ctx.fillRect(x-1.3,z-.7,2.6,1.4);
   for(const spot of picnicSpots){
@@ -987,22 +1082,25 @@ function drawMap(ctx=mapContext,scale=mapScale){
     ctx.fillStyle='#fff5dc';ctx.fillRect(spot.x-1.3,spot.z-1.35,.65,2.7);
   }
   // The playground: a soft sand patch with a thin edge that stays about 1.2px wide on either map.
-  ctx.fillStyle='#e6dcb8';ctx.strokeStyle='#a99a6e';ctx.lineWidth=1.2/scale;ctx.beginPath();ctx.roundRect(playgroundSite.x-playgroundSite.rx,playgroundSite.z-playgroundSite.rz,playgroundSite.rx*2,playgroundSite.rz*2,2.4);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(playgroundSite.x,playgroundSite.z);ctx.rotate(playgroundSite.angle);
+  ctx.fillStyle='#e6dcb8';ctx.strokeStyle='#a99a6e';ctx.lineWidth=1.2/scale;ctx.beginPath();ctx.roundRect(-playgroundSite.rx,-playgroundSite.rz,playgroundSite.rx*2,playgroundSite.rz*2,2.4);ctx.fill();ctx.stroke();ctx.restore();
   // One dot stands for the walker and the pet together, on both maps.
   const p=person.group.position;ctx.fillStyle='#fdfdf1';ctx.beginPath();ctx.arc(p.x,p.z,2.4,0,6.28);ctx.fill();ctx.fillStyle='#637e4e';ctx.beginPath();ctx.arc(p.x,p.z,1.4,0,6.28);ctx.fill();ctx.restore();
 }
-const discoveries=[{id:'pond',x:-7,z:-3,r:10,name:'연꽃 연못',message:'물결을 바라보니 마음도 잔잔해져요.'},{id:'flowers',x:10,z:-3,r:6,name:'바람 꽃밭',message:'꽃향기에 친구도 잠깐 발걸음을 멈춰요.'},{id:'bench',x:9,z:10,r:3.7,name:'햇살 쉼터',message:'따뜻한 햇살 아래, 잠깐 쉬어갈까요?'},{id:'birch',x:-32,z:-23,r:9,name:'자작나무 숲길',message:'하얀 나무 사이로 바람이 속삭여요.'},{id:'picnic',x:picnicZone.x,z:picnicZone.z,r:12,name:'만남의 광장',message:'나무로 둘러싸인 광장에서 잠깐 쉬어가요.'},{id:'sunset',x:26,z:27,r:9,name:'노을 언덕',message:'넓은 하늘과 따뜻한 노을이 반겨요.'},{id:'meadow',x:-30,z:20,r:9,name:'들꽃 오솔길',message:'구불구불한 길에서 작은 꽃을 만나요.'}];
-discoveries.push({id:'lake',x:3,z:-30,r:13,name:'오리배 호수',message:'물 위를 둥둥 떠다니는 오리배를 만났어요.'},{id:'statue',x:30,z:20,r:8,name:'동행의 언덕',message:'언덕 위 강아지와 고양이 조각이 반겨줘요.'},{id:'gazebo',x:-30,z:36,r:6,name:'숲정자',message:'나무 그늘 아래 오래 머물러도 좋아요.'},{id:'fountain',x:42,z:3,r:6,name:'물빛 분수',message:'정원의 작은 물방울이 반짝여요.'});
+const discoveries=[{id:'pond',x:-7,z:-3,r:10,name:'연꽃 연못',message:'물결을 바라보니 마음도 잔잔해져요.'},{id:'flowers',x:10,z:-3,r:6,name:'바람 꽃밭',message:'꽃향기에 친구도 잠깐 발걸음을 멈춰요.'},{id:'bench',x:9,z:10,r:3.7,name:'햇살 쉼터',message:'따뜻한 햇살 아래, 잠깐 쉬어갈까요?'},{id:'birch',...birchGrove,r:9,name:'자작나무 숲길',message:'하얀 나무 사이로 바람이 속삭여요.'},{id:'picnic',x:picnicZone.x,z:picnicZone.z,r:12,name:'만남의 광장',message:'나무로 둘러싸인 광장에서 잠깐 쉬어가요.'},{id:'sunset',...sunsetHill,r:10,name:'노을 언덕',message:'넓은 하늘과 따뜻한 노을이 반겨요.'},{id:'meadow',x:-30,z:20,r:9,name:'들꽃 오솔길',message:'구불구불한 길에서 작은 꽃을 만나요.'}];
+discoveries.push({id:'lake',x:3,z:-30,r:13,name:'오리배 호수',message:'물 위를 둥둥 떠다니는 오리배를 만났어요.'},{id:'statue',...companionHill,r:10,name:'동행의 언덕',message:'언덕 위 강아지와 고양이 조각이 반겨줘요.'},{id:'gazebo',x:-32,z:-23,r:6,name:'숲정자',message:'나무 그늘 아래 오래 머물러도 좋아요.'},{id:'fountain',...fountainSite,r:10,name:'물빛 분수',message:'정원의 작은 물방울이 반짝여요.'});
 function checkDiscoveries(){
   const p=person.group.position;let location='초록 산책길';
   if(p.z>20)location='작은 숲의 입구';
   for(const d of discoveries){
-    if(Math.hypot(p.x-d.x,p.z-d.z)<d.r){
+    if(Math.hypot(p.x-d.x,p.z-d.z)<d.r||(d.id==='lake'&&(bridgeDeck(p.x,p.z)||insidePark(p.x,p.z,island)))){
       location=d.name;
       if(!state.discovered.has(d.id)&&state.started){const wasUnlocked=cafeUnlocked(state.discovered);state.discovered.add(d.id);tourDone=state.discovered.size>=discoveries.length;surprisedAt=animationTime;document.querySelector(`[data-place="${d.id}"]`)?.classList.add('visited');updateDiscoveryMarks();saveCafeProgress();$('discovery').textContent=d.message;toast(!wasUnlocked&&cafeUnlocked(state.discovered)?'장소 3곳 발견! 숲속 카페에서 한 잔 마실 수 있어요 ☕':`작은 발견 · ${d.name}에 도착했어요`);}
     }
   }
   if(Math.hypot(p.x-cafeBuilding.x,p.z-cafeBuilding.z)<18)location='숲속 카페';
+  if(bridgeDeck(p.x,p.z))location='구름다리';
+  else if(insidePark(p.x,p.z,island))location='숲섬';
   if(insidePlayground(p.x,p.z))location='반려동물 운동장';
   const mat=nearbyPicnicSpot();
   $('location').textContent=mat?.name??location;
@@ -1010,9 +1108,9 @@ function checkDiscoveries(){
 // The large map: the minimap drawing at full size, with a real button for every place.
 const bigMap=$('big-map'),bigMapCanvas=$('big-map-canvas'),bigMapContext=bigMapCanvas.getContext('2d');
 const bigMapScale=Math.min((bigMapCanvas.width-24)/(Math.max(...xs)-Math.min(...xs)),(bigMapCanvas.height-24)/(Math.max(...zs)-Math.min(...zs)));
-const placeLabels={pond:'연못',flowers:'꽃밭',bench:'쉼터',birch:'자작숲',picnic:'광장',sunset:'노을',meadow:'들꽃길',lake:'호수',statue:'조각상',gazebo:'정자',fountain:'분수'};
+const placeLabels={pond:'연못',flowers:'꽃밭',bench:'쉼터',birch:'자작나무 숲',picnic:'광장',sunset:'노을 언덕',meadow:'들꽃길',lake:'오리배 호수',statue:'동행의 언덕',gazebo:'숲정자',fountain:'분수'};
 // Labels of places that sit close together lean away from each other.
-const placeAnchors={sunset:'down',statue:'up',pond:'left',flowers:'right','수국 뜰':'up-left','정원 잔디밭':'down-right','꽃그늘터':'right'};
+const placeAnchors={'솔바람터':'left','숲섬 쉼터':'island-mat','숲섬':'down-right',lake:'lake',fountain:'up',birch:'left',gazebo:'right',sunset:'down',statue:'up',pond:'left',flowers:'flower','수국 뜰':'up-left','정원 잔디밭':'up','꽃그늘터':'right'};
 function walkToPlace(x,z,reach,name){
   const here=person.group.position;
   if(Math.hypot(here.x-x,here.z-z)<reach*.7){toast(`지금 ${name}에 있어요.`);return;}
@@ -1026,12 +1124,14 @@ function walkToPlace(x,z,reach,name){
   const destination=spots.slice(0,8).find(spot=>planRoute(spot));
   if(!destination){toast(`${name}까지 가는 길을 찾지 못했어요. 산책길로 조금 이동해 주세요.`);return;}
   state.target=plannedTarget=destination;
-  marker.position.set(destination.x,.14,destination.z);marker.visible=true;
+  marker.position.set(destination.x,terrainHeight(destination.x,destination.z)+.14,destination.z);marker.visible=true;
   const finalConsonant=(name.charCodeAt(name.length-1)-0xac00)%28;
   toast(name+(finalConsonant&&finalConsonant!==8?'으로':'로')+' 걸어가요.');
 }
 const bigMapPlaces=[
-  ...discoveries.map(d=>({id:d.id,kind:'place',label:placeLabels[d.id],name:d.name,x:d.x,z:d.z,go:()=>walkToPlace(d.x,d.z,d.r,d.name)})),
+  {kind:'facility',label:'구름다리',name:'구름다리',x:27,z:-30,go:()=>walkToPlace(26.5,-30.5,1.3,'구름다리')},
+  {kind:'facility',label:'숲섬',name:'숲섬',x:16,z:-46,go:()=>walkToPlace(16,-46,2.5,'숲섬')},
+  ...discoveries.map(d=>({id:d.id,kind:'place',label:placeLabels[d.id],name:d.name,x:d.x,z:d.z,go:()=>d.id==='lake'?walkToPlace(lakeJetty.x,-22,1,'오리배 선착장'):walkToPlace(d.x,d.z,d.r,d.name)})),
   {kind:'facility',label:'☕ 숲속 카페',name:'숲속 카페',x:cafeBuilding.x,z:cafeBuilding.z,go:()=>walkToPlace(menuBoard.x,menuBoard.z,5,'숲속 카페')},
   {kind:'facility',label:'🐾 운동장',name:'반려동물 운동장',x:playgroundSite.x,z:playgroundSite.z,go:()=>walkToPlace(playgroundSigns.rent.x,playgroundSigns.rent.z,3.2,'운동장 장난감 대여소')},
   ...picnicSpots.map(spot=>({kind:'mat',label:spot.name,name:`${spot.name} 돗자리`,x:spot.x,z:spot.z,go:()=>walkToMat(spot)}))
@@ -1069,6 +1169,12 @@ function openBigMap(){
   scroller.scrollLeft=((p.x-mapCenterX)*bigMapScale/bigMapCanvas.width+.5)*frame.offsetWidth-scroller.clientWidth/2;
   scroller.scrollTop=((p.z-mapCenterZ)*bigMapScale/bigMapCanvas.height+.5)*frame.offsetHeight-scroller.clientHeight/2;
 }
+$('map-label-toggle').addEventListener('click',()=>{
+  const places=$('big-map-places');
+  places.hidden=!places.hidden;
+  $('map-label-toggle').textContent=places.hidden?'이름 보기':'이름 숨기기';
+  $('big-map-hint').textContent=places.hidden?'산책로와 지형을 볼 수 있어요.':'장소 이름을 누르면 그곳으로 걸어가요.';
+});
 $('open-big-map').addEventListener('click',openBigMap);
 $('big-map-close').addEventListener('click',()=>bigMap.close());
 bigMap.addEventListener('click',event=>{if(event.target!==bigMap)return;const r=bigMap.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)bigMap.close();});
@@ -1142,7 +1248,7 @@ function updateWorldInteractions(){
   const rentPoint=!loan&&distanceTo(rentSign)<=playgroundReach?rentSign:null;
   const seat=nearbySpectatorBench();
   const water=distanceTo(playgroundWater)<3.6?playgroundWater:null;
-  const prompts=[['cafe-board',menuBoard,2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.7],['playground-sit',seat,1.13],['playground-water',water,1.06]];
+  const prompts=[['board-boat',canBoard()?lakeJetty:null,1.45],['cafe-board',menuBoard,2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.7],['playground-sit',seat,1.13],['playground-water',water,1.06]];
   for(const [id,point,y] of prompts){
     if(!point){$(id).hidden=true;continue;}
     const el=$(id),near=Math.hypot(person.group.position.x-point.x,person.group.position.z-point.z)<9;
@@ -1193,7 +1299,7 @@ const handSide=new THREE.Vector3(),handThin=new THREE.Vector3(),handBasis=new TH
 const gazeTarget=new THREE.Vector3();
 let surprisedAt=-9;
 function poseArms(walking,seated,t,dt,photoWrists=null,onSeat=seated,playWrist=null){
-  const m=person.metrics,lap=m.lap(),cup=m.sip();
+  const m=person.metrics;
   person.root.updateWorldMatrix(true,false);if(person.pose){
     // The walker looks at its companion whenever they are not walking somewhere, and always while stroking or feeding.
     // Face: a round-eyed moment at a new place, smiles and closed-eye laughs while stroking, a smile while sharing a snack.
@@ -1201,7 +1307,9 @@ function poseArms(walking,seated,t,dt,photoWrists=null,onSeat=seated,playWrist=n
     if(!photoWrists)person.face?.(state.petting>0?(state.petting%1.5<.55?'laugh':'happy'):snackFeeding&&snackTime>0?'happy':sinceFind<1.3?'surprise':sinceFind<3.4?'happy':'relaxed');
     const attentive=!photoWrists&&(!walking||state.petting>0||snackFeeding);
     person.pose(dt,{seated:onSeat,walking,gaze:attentive?petModel.head.getWorldPosition(gazeTarget):null,glance:!(state.petting>0||snackFeeding)});
-  }petModel.head.updateWorldMatrix(true,false);
+  }
+  const lap=m.lap(),cup=m.sip();
+  petModel.head.updateWorldMatrix(true,false);
   const crown=petModel.head.localToWorld(new THREE.Vector3(Math.sin(t*5)*.055,.39,.03));crown.y+=.025;
   const localCrown=person.root.worldToLocal(crown);
   const ease=1-Math.exp(-dt*12);
@@ -1237,7 +1345,7 @@ function poseArms(walking,seated,t,dt,photoWrists=null,onSeat=seated,playWrist=n
   }
   person.sync?.();
 }
-let lastTime=performance.now(),animationTime=0,uiTime=0,walkCycle=0;
+let lastTime=performance.now(),lakeTime=0,animationTime=0,uiTime=0,walkCycle=0;
 let petFollowing=false,petSpeed=0,petGait=0;
 function seatLayout(){
   const bench=state.bench;
@@ -1275,6 +1383,29 @@ const picnic=setupPicnic({
   renderer,scene,camera,person,getPet:()=>petModel,state,poseArms,labels:worldLabels,
   plantMeshes:[extraFlowers,extraStems,tuftMesh],box,ball,cylinder,reducedMotion,openAlbum:photos.openAlbum
 });
+function canBoard(){
+  return distanceTo(lakeJetty)<4.2&&state.restPhase==='idle'&&!bagWater&&!petDiscovery&&
+    !playground.active()&&parkWaterElapsed===null&&playgroundTreatTime<=0&&!eventScene.busy();
+}
+const ducks=createDuckFamily({scene,path:duckLoop,inLake,reducedMotion});
+const boatRide=setupBoatRide({
+  boat:rideBoat,surface:lakeSurface,arch,bridgeLamps,fits:boatFits,isEvening:()=>state.evening,sky:{sun,hemi},ducks,moored:duckBoats,jetty:lakeJetty,person,getPet:()=>petModel,getCompanion:togetherName,poseArms,renderer,scene,reducedMotion,
+  onReturn(completed){
+    renderer.domElement.focus({preventScroll:true});
+    toast(completed?'호수를 한 바퀴 돌았어요.':'선착장에서 내렸어요.');
+  }
+});
+$('board-boat').onclick=()=>{
+  if(!canBoard()||document.querySelector('dialog[open]'))return;
+  stopForInteraction();
+  closeBag();
+  drag=null;
+  knob.style.transform='';
+  heart.visible=false;
+  treeFade.reset();
+  worldLabels.forEach(label=>label.visible=false);
+  boatRide.start();
+};
 const matDistance=(spot)=>Math.hypot(person.group.position.x-spot.x,person.group.position.z-spot.z);
 function nearestMat(x,z){
   const distance=spot=>(spot.x-x)**2+(spot.z-z)**2;
@@ -1374,7 +1505,7 @@ function updateVisitors(t,dt){
       if(v.goal&&Math.hypot(v.goal.x-pos.x,v.goal.z-pos.z)<.15){v.goal=null;v.wait=1.5+Math.random()*3.5;}
       v.wait-=dt;
       if(!v.goal&&v.wait<=0)for(let tries=0;tries<12&&!v.goal;tries++){
-        const x=playgroundSite.x+(Math.random()*2-1)*(playgroundSite.rx-2.4),z=playgroundSite.z+(Math.random()*2-1)*(playgroundSite.rz-2.4);
+        const {x,z}=fieldWorld(playgroundSite.x+(Math.random()*2-1)*(playgroundSite.rx-2.4),playgroundSite.z+(Math.random()*2-1)*(playgroundSite.rz-2.4));
         if(validPosition(x,z)&&Math.hypot(x-pos.x,z-pos.z)>3)v.goal={x,z};
       }
       goal=v.goal;
@@ -1433,7 +1564,7 @@ function goToPlaygroundEntry(){
   const destination=new THREE.Vector3(playgroundEntry.x,0,playgroundEntry.z);
   if(!planRoute(destination)){toast('운동장 입구 쪽으로 조금 더 가까이 와 주세요.');return false;}
   state.target=plannedTarget=destination;
-  marker.position.set(destination.x,.14,destination.z);marker.visible=true;
+  marker.position.set(destination.x,terrainHeight(destination.x,destination.z)+.14,destination.z);marker.visible=true;
   return true;
 }
 // Play starts wherever the walker stands inside the fence with a toy that suits the pet.
@@ -1792,8 +1923,12 @@ if(window.parkDebug){
 
 function animate(now){
   requestAnimationFrame(animate);
-  const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
+  const dt=THREE.MathUtils.clamp((now-lastTime)/1000,0,.05);lastTime=now;
   if(document.hidden)return;
+  lakeTime+=dt;
+  ducks.update(dt,lakeTime,[rideBoat.position]);
+  boatRide.ambient(dt,lakeTime);
+  if(boatRide.render(dt))return;
   if($('photo-album').open||picnic.render(now,dt)||photos.render(now,dt)){
     treeFade.reset();
     endPetDiscovery();
@@ -1872,6 +2007,7 @@ function animate(now){
   const seated=state.restPhase==='seating'||state.restPhase==='seated';
   if(!seated)p.y=terrainHeight(p.x,p.z);
   worldLabels.forEach(label=>label.visible=label===petLabel?!discovery&&!play:!seated);
+  if(bridgeDeck(p.x,p.z,-1))bridgeLabel.visible=false;
   if(play){
     playgroundLabel.visible=false;
     const target=play.gaze??play.round?.target??playgroundSite;
@@ -1906,6 +2042,11 @@ function animate(now){
   if(bagWater){
     if(bagWater.route.length&&Math.hypot(petPos.x-bagWater.route[0].x,petPos.z-bagWater.route[0].z)<.25)bagWater.route.shift();
     petGoal.copy(bagWater.route[0]??bagWater.stand);
+  }
+  if(bridgeDeck(p.x,p.z,-.5)&&!bagWater){
+    const {t,side}=bridgeCoords(petGoal.x,petGoal.z);
+    const companion=bridgePoint(t,THREE.MathUtils.clamp(side,-1.64,1.64));
+    petGoal.set(companion.x,0,companion.z);
   }
   if(discovery){
     if(discovery.cat&&discoveryTime>=alertDuration*.55)petGoal.copy(discovery.watchFrom);
@@ -2008,7 +2149,7 @@ function animate(now){
   if(state.petting>0){state.petting-=dt;heart.visible=true;heart.position.set(petPos.x,petPos.y+2.4+((4.5-state.petting)%1.5)*.45,petPos.z);heart.quaternion.copy(camera.quaternion);heartMesh.scale.setScalar(.55+Math.sin(t*5)*.05);if(state.petting<=0)$('pet-mood').textContent=seated?'당신 옆에 앉아 쉬고 있어요':'당신 곁에서 행복해요';}else heart.visible=false;
   ripples.forEach((m,i)=>{const phase=(t*.16+i*.2)%1;m.scale.setScalar(.6+phase*1.6);m.material.opacity=.3*(1-phase);});
   duckBoats.forEach((boat,i)=>{boat.g.position.set(boat.x+Math.sin(t*.13+i)*.35,.1+Math.sin(t*.8+i)*.035,boat.z+Math.cos(t*.11+i)*.22);boat.g.rotation.y=boat.yaw+Math.sin(t*.09+i)*.13;});
-  fountainDrops.forEach(({b,a},i)=>{b.position.y=.8+Math.abs(Math.sin(t*1.7+i*.5))*.9;});
+  fountainDrops.forEach(({b,jet},i)=>jet.getPoint((t*.82+i*.37)%1,b.position));
   if(!reducedMotion){
     birds.forEach((b,i)=>{const a=t*.09+b.phase;b.g.position.set(Math.sin(a)*(18+i),10+i*.6,Math.cos(a)*12);b.g.rotation.y=-a+Math.PI/2;b.l.rotation.z=Math.sin(t*5+i)*.4;b.r.rotation.z=-Math.sin(t*5+i)*.4;});
     butterflies.forEach((b,i)=>{const a=t*.5+b.phase;b.g.position.set(10+Math.sin(a)*3,1.2+Math.sin(t*1.5+i)*.4,-3+Math.cos(a*.8)*3);b.g.rotation.y=a;b.l.rotation.z=Math.sin(t*15)*.7;b.r.rotation.z=-Math.sin(t*15)*.7;});
@@ -2017,6 +2158,10 @@ function animate(now){
   duskLighting.update(dt,evening,p);
   const targetSky=new THREE.Color(evening?'#eddbc9':'#e8eede');scene.background.lerp(targetSky,dt*.8);scene.fog.color.copy(scene.background);
   sun.color.lerp(new THREE.Color(evening?'#ffb37c':'#fff1d1'),dt*.7);sun.intensity=THREE.MathUtils.lerp(sun.intensity,evening?2.3:3.3,dt*.6);hemi.intensity=THREE.MathUtils.lerp(hemi.intensity,evening?1.9:2.5,dt*.6);
+  const nearBridge=state.started&&p.x>4&&p.x<38&&p.z< -16&&
+    (insidePark(p.x,p.z,island)||bridgeDeck(p.x,p.z,-3)||Math.hypot(p.x-31,p.z+21)<5);
+  $('app').classList.toggle('on-bridge',nearBridge);
+  bridgeView=THREE.MathUtils.lerp(bridgeView,nearBridge&&innerWidth<760&&!inspectView?1:0,1-Math.exp(-dt*4));
   const focus=state.started?new THREE.Vector3(p.x-2,p.y,p.z-2):new THREE.Vector3(-3,0,1);
   if(innerWidth<760)focus.set(state.started?p.x:p.x-2,0,state.started?p.z-3:5);
   if(state.started)focus.y=p.y;
@@ -2068,7 +2213,7 @@ function animate(now){
   const playSize=Math.max(play?.cat?13:26,(play?.cat?10:34)/aspect);
   const sceneView=THREE.MathUtils.lerp(discoverySize,playSize,playView);
   const view=THREE.MathUtils.lerp(sceneView,portraitView,restBlend);
-  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom,1,Math.max(restBlend,discoveryView,playView));camera.updateProjectionMatrix();
+  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom*(1-.3*bridgeView),1,Math.max(restBlend,discoveryView,playView));camera.updateProjectionMatrix();
   if(discovery&&discoveryTime<alertDuration){
     camera.updateMatrixWorld();
     const mark=discoveryProjection.set(petPos.x,petPos.y+(state.pet==='dog'?1.9:1.45),petPos.z).project(camera);
