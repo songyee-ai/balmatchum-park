@@ -10,14 +10,13 @@ export const NAMES_KEY = 'little-paw-park.event-scenes.names.v1';
 
 const dogs = ['maltipoo', 'bichon', 'corgi', 'jindo', 'bordercollie', 'retriever'];
 const cats = ['russianblue', 'cheese', 'tuxedo', 'koreanshorthair', 'angora', 'siamese'];
-// Videos are switched off for now: every breed shows its picture. To bring one back,
-// add a line such as corgi: './events/corgi.mp4' (the file is still in events/).
-const withVideo = {};
-const shots = breeds => Object.fromEntries(breeds.map(id => [id, { still: `./events/${id}.webp`, ...(withVideo[id] ? { video: withVideo[id] } : {}) }]));
+// Every scene is a still picture. Videos were dropped for good: too heavy, and
+// one per breed and scene cannot be made.
+const shots = breeds => Object.fromEntries(breeds.map(id => [id, { still: `./events/${id}.webp` }]));
 const each = (breeds, file) => Object.fromEntries(breeds.map(id => [id, { still: `./events/${file(id)}.webp` }]));
 
 // Scene id -> its name, caption and the pictures for each breed. A new scene
-// (a pond, a flower bed...) is one more entry here; a new video is one more path.
+// (a pond, a flower bed...) is one more entry here.
 export const eventScenes = {
   sniff: { title: '젖은 낙엽 냄새', caption: '{subject} 젖은 낙엽 냄새에 푹 빠졌어요.', breeds: shots(dogs) },
   butterfly: { title: '팔랑이는 나비', caption: '{subject} 팔랑이는 나비를 발견했어요.', breeds: shots(cats) },
@@ -101,16 +100,16 @@ export const backdropCloses = (openedAt, now) => now - openedAt >= BACKDROP_GUAR
 
 export function createEventScene({ reducedMotion, breedName, getName, canOpen }) {
   const $ = id => document.getElementById(id);
-  const root = $('event-scene'), panel = $('event-scene-panel'), frame = $('event-scene-frame');
+  const root = $('event-scene'), panel = $('event-scene-panel');
   const still = $('event-scene-still'), caption = $('event-scene-caption'), spoken = $('event-scene-spoken');
   const skip = $('event-scene-skip'), proceed = $('event-scene-continue'), replayButton = $('event-replay');
   const toggle = $('event-scene-toggle'), album = $('photo-album'), albumButton = $('open-album');
   const home = root.parentElement;
-  const images = new Map(), videos = new Map();
+  const images = new Map();
   let seen = parseSeen(readStorage(SEEN_KEY));
   let names = parseSeen(readStorage(NAMES_KEY));
   let enabled = readStorage(ENABLED_KEY) !== '0';
-  let phase = 'idle', returnFocus = null, video = null, fromAlbum = false, replayInfo = null;
+  let phase = 'idle', returnFocus = null, fromAlbum = false, replayInfo = null;
   let typeTimer = 0, playTimer = 0, closeTimer = 0, openedAt = 0;
 
   toggle.checked = enabled;
@@ -132,21 +131,11 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     return images.get(url);
   }
 
-  // Start fetching the picture (and video) the moment a "!" appears.
+  // Start fetching the picture the moment a "!" appears.
   function prepare(breed, sceneId) {
     const shot = findScene(breed, sceneId);
     if (!shot || !enabled) return;
     loadStill(shot.still);
-    if (shot.video && !reducedMotion && !videos.has(shot.video)) {
-      const element = document.createElement('video');
-      element.className = 'event-scene-video';
-      element.muted = true;
-      element.playsInline = true;
-      element.preload = 'auto';
-      element.setAttribute('aria-hidden', 'true');
-      element.src = shot.video;
-      videos.set(shot.video, element);
-    }
   }
 
   const stillReady = url => Promise.race([loadStill(url), new Promise(resolve => setTimeout(resolve, STILL_WAIT, false))]);
@@ -181,7 +170,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     $('event-scene-title').textContent = `${breedName(shot.breed)} · ${shot.title}`;
     still.src = shot.still;
     still.alt = text;
-    still.classList.toggle('is-drifting', !reducedMotion && !shot.video);
+    still.classList.toggle('is-drifting', !reducedMotion);
     spoken.textContent = '';
     proceed.hidden = true;
     proceed.classList.remove('is-counting');
@@ -193,26 +182,7 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     typeCaption(text);
     // Announce the whole sentence once while the letters appear one by one.
     setTimeout(() => { if (phase === 'open') spoken.textContent = text; }, 60);
-    video = shot.video && !reducedMotion ? videos.get(shot.video) : null;
-    if (video) {
-      video.poster = shot.still;
-      video.currentTime = 0;
-      // A video that cannot play falls back to the slowly drifting picture.
-      const fallback = () => {
-        if (phase !== 'open' || !video) return;
-        video.onended = video.onerror = null;
-        video.remove();
-        video = null;
-        still.classList.add('is-drifting');
-        playTimer = setTimeout(finishPlayback, PLAY_TIME);
-      };
-      video.onended = finishPlayback;
-      video.onerror = fallback;
-      frame.append(video);
-      video.play().catch(fallback);
-    } else {
-      playTimer = setTimeout(finishPlayback, PLAY_TIME);
-    }
+    playTimer = setTimeout(finishPlayback, PLAY_TIME);
   }
 
   function close() {
@@ -221,13 +191,11 @@ export function createEventScene({ reducedMotion, breedName, getName, canOpen })
     clearInterval(typeTimer);
     clearTimeout(playTimer);
     clearTimeout(closeTimer);
-    video?.pause();
     const done = () => {
       root.hidden = true;
       root.classList.remove('is-open', 'is-closing');
       still.classList.remove('is-drifting');
       still.removeAttribute('src');
-      if (video) { video.onended = video.onerror = null; video.remove(); video = null; }
       caption.textContent = '';
       spoken.textContent = '';
       home.append(root);

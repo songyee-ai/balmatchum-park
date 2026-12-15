@@ -16,7 +16,7 @@ import {setupPicnic} from './picnic.js?v=20261212-signs4';
 import {setupWalkPhotos} from './walk-photos.js?v=20261215-hills';
 import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261215-hills';
 import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261215-hills';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261212-names3';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261215-still1';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
