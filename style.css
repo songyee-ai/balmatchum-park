@@ -134,7 +134,6 @@
   .top-actions .pill-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   /* Under the bag, album and sound buttons, so the menu meets the right edge. */
   .bag-menu{right:calc(-2 * (var(--top-button) + 7px));width:min(260px,calc(100vw - 2 * var(--edge)))}
-  .bag-open .map-card{top:206px}
 }
 
 /* The place pill now opens the walk panel. */
@@ -330,12 +329,50 @@ a.primary[hidden]{display:none}
   #boat-ride .boat-stick{left:16px;bottom:96px}
 }
 
-/* Keep the narrow bridge and both walkers visible in portrait mode. */
+/* Keep the narrow bridge clear in portrait mode. */
 @media(max-width:760px){
   #app.on-bridge .vignette{opacity:.18}
-  #app.on-bridge .walk-panel>:not(.place-pill):not(.companion),
-  #app.on-bridge .companion>div,#app.on-bridge .map-card>:not(button){display:none}
-  #app.on-bridge .companion{display:flex;width:fit-content;margin-top:8px;padding:5px;gap:5px}
-  #app.on-bridge .map-card{padding:5px;height:auto}
-  #app.on-bridge #open-big-map{margin:0}
 }
+
+/* Phone walk screen (2026-12-16): the friend and step cards stand beside the map as one row of equal
+   height, with the place pill under them, so the middle of the screen stays free for the walkers. */
+@media(max-width:760px){
+  :root{--hud-top:84px;--hud-height:122px;--map-width:clamp(92px,29vw,112px)}
+  /* The side haze was there for the headline, which the phone no longer shows. */
+  .started .vignette{background:linear-gradient(0deg,#eef2e2a0,transparent 30%)}
+  .map-card .map-foot{display:none}
+  .map-title{min-height:20px;padding-right:22px;white-space:nowrap}
+  #open-big-map{position:absolute;top:0;right:0;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:transparent;font-size:17px}
+  .map-open-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .started .map-card{top:var(--hud-top);width:var(--map-width);height:var(--hud-height);padding:9px 10px}
+  /* The whole card opens the large map, so the drawing may be cropped to keep its shape. */
+  .started .map-card{cursor:pointer}
+  .started .map-card canvas{height:82px!important;object-fit:cover}
+  .map-dot{background:#cf5a2e}
+  .started.volume-open .map-card{top:calc(var(--hud-top) + var(--hud-height) + 8px)}
+  .walk-panel,.bench-mode .walk-panel{top:var(--hud-top);left:var(--edge);width:min(208px,calc(100% - 2 * var(--edge) - var(--map-width) - 8px));display:grid;grid-template-rows:66px 48px auto;gap:8px;pointer-events:none}
+  .walk-panel[hidden]{display:none}
+  .walk-panel>*{pointer-events:auto}
+  .walk-panel>.eyebrow,.walk-panel>h1{display:none}
+  .walk-panel .companion{order:1;min-width:0;margin:0;padding:5px 9px;gap:8px}
+  .walk-panel .companion>div{flex:1;min-width:0}
+  .walk-panel .companion strong,.walk-panel .companion small{overflow:hidden;max-width:none;text-overflow:ellipsis;white-space:nowrap;text-wrap:nowrap}
+  .walk-panel .companion small{margin-top:2px;line-height:1.2}
+  .walk-panel .companion #pet-mood{white-space:normal}
+  .walk-panel .companion button{width:32px;height:32px}
+  #pet-mood:has(+ #companion-loan:not([hidden])){display:none}
+  .walk-panel #companion-loan{padding:1px 8px}
+  .walk-panel .walk-stats{order:2;margin:0;padding:0 12px 3px;gap:12px}
+  .walk-panel .walk-stats>div>span{display:block;line-height:1}
+  .walk-panel .walk-stats small{margin-top:4px;line-height:1;white-space:nowrap}
+  .walk-panel .place-pill{order:3;place-self:start;margin:0}
+  /* Notices take the width their sentence needs, up to the side margins, so one sentence stays on one line. */
+  .toast{max-width:calc(100% - 24px);padding:13px 18px;text-wrap:balance}
+  .rest-status{width:max-content;max-width:calc(100% - 24px);text-wrap:balance}
+}
+@media(max-width:389px){.toast{font-size:11px;padding:13px 14px}}
+@media(max-width:350px){.brand small{display:none}}
+/* Change friend: a paw inside two turning arrows, unlike the straight arrow that enlarges the map. */
+.companion button{display:grid;place-items:center;flex-shrink:0;padding:0;color:#52694a}
+.companion button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.companion button .paw{fill:currentColor;stroke:none}

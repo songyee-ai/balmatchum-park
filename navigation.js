@@ -14,26 +14,81 @@ export function findParkPath(start,destination,valid){
   const tail=findPath(exit,destination,valid);
   return tail.length?[...lead,exit,...tail]:[];
 }
-// A* uses the same clearance check for diagonals and their adjoining cells.
+// Is the whole straight line walkable, and not only its two ends? The start itself may be blocked:
+// whoever stands there needs a way out.
+export function clearLine(from,to,valid,step=.12){
+  const dx=to.x-from.x,dz=to.z-from.z,count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/step));
+  for(let i=1;i<=count;i++)if(!valid(from.x+dx*i/count,from.z+dz*i/count))return false;
+  return true;
+}
+// The closest walkable point within reach, for a tap on a bench or a tree and for anyone left inside one.
+export function nearestValid(point,valid,reach=3.2){
+  if(valid(point.x,point.z))return {x:point.x,z:point.z};
+  for(let r=.2;r<=reach;r+=.2)for(let i=0;i<24;i++){
+    const a=i/24*Math.PI*2,x=point.x+Math.cos(a)*r,z=point.z+Math.sin(a)*r;
+    if(valid(x,z))return {x,z};
+  }
+  return null;
+}
+// One step that slides along an obstacle it meets at an angle. Walking straight into a wall still stops.
+const slideTurns=[0,.35,-.35,.7,-.7,1.05,-1.05];
+export function slideStep(from,dx,dz,valid){
+  for(const turn of slideTurns){
+    const c=Math.cos(turn),s=Math.sin(turn),x=from.x+(dx*c-dz*s)*c,z=from.z+(dx*s+dz*c)*c;
+    if(valid(x,z))return {x,z};
+  }
+  return null;
+}
+// A* over a 1 m grid. Every leg, the first and the last included, is checked along its whole length,
+// so a path never asks anyone to walk through the corner of a bench between two free cells.
 export function findPath(start,destination,validPosition){
   if(!validPosition(destination.x,destination.z))return [];
-  const origin={x:Math.round(start.x),z:Math.round(start.z)};
-  const key=(x,z)=>`${x},${z}`;
-  const open=[{...origin,g:0,f:0,parent:null}],best=new Map([[key(origin.x,origin.z),0]]);
-  let end=null,iterations=0;
-  while(open.length&&iterations++<18000){
-    open.sort((a,b)=>a.f-b.f);const node=open.shift();
-    if(Math.hypot(node.x-destination.x,node.z-destination.z)<.8){end=node;break;}
+  const direct=Math.hypot(start.x-destination.x,start.z-destination.z);
+  const begin={x:start.x,z:start.z},standing=validPosition(start.x,start.z);
+  if(direct<2&&clearLine(begin,destination,validPosition))return [{x:destination.x,z:destination.z}];
+  const cells=new Map(),key=(x,z)=>x*4096+z;
+  const free=(x,z)=>{const k=key(x,z);let v=cells.get(k);if(v===undefined)cells.set(k,v=validPosition(x,z));return v;};
+  const open=[],closed=new Set();
+  const push=node=>{let i=open.length;open.push(node);while(i){const up=(i-1)>>1;if(open[up].f<=node.f)break;open[i]=open[up];i=up;}open[i]=node;};
+  const pop=()=>{
+    const top=open[0],last=open.pop();
+    if(open.length){
+      let i=0;
+      for(;;){let k=i*2+1;if(k>=open.length)break;if(k+1<open.length&&open[k+1].f<open[k].f)k++;if(open[k].f>=last.f)break;open[i]=open[k];i=k;}
+      open[i]=last;
+    }
+    return top;
+  };
+  const add=(x,z,g,parent)=>{
+    push({x,z,g,k:key(x,z),f:g+Math.hypot(x-destination.x,z-destination.z),parent});
+  };
+  // Join the grid at any nearby cell that can be reached in a straight line. From inside an obstacle
+  // every free cell around it will do, the near ones first: the nearest alone may be a dead end.
+  const ox=Math.round(begin.x),oz=Math.round(begin.z);
+  const join=!standing?4:ox===begin.x&&oz===begin.z?0:2;
+  for(let dx=-join;dx<=join;dx++)for(let dz=-join;dz<=join;dz++){
+    const x=ox+dx,z=oz+dz;
+    if(free(x,z)&&(!standing||clearLine(begin,{x,z},validPosition)))add(x,z,Math.hypot(x-begin.x,z-begin.z)*(standing?1:4),null);
+  }
+  let end=null;
+  while(open.length){
+    const node=pop();if(closed.has(node.k))continue;
+    // The line into a cell is checked when its turn comes: most candidates never need it.
+    if(node.parent&&!clearLine(node.parent,node,validPosition,.25))continue;
+    closed.add(node.k);
+    if(Math.hypot(node.x-destination.x,node.z-destination.z)<1.5&&clearLine(node,destination,validPosition)){end=node;break;}
     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
       const x=node.x+dx,z=node.z+dz;
-      if(!validPosition(x,z)||!validPosition(node.x+dx,node.z)||!validPosition(node.x,node.z+dz))continue;
-      const g=node.g+Math.hypot(dx,dz),k=key(x,z);if((best.get(k)??Infinity)<=g)continue;
-      best.set(k,g);open.push({x,z,g,f:g+Math.hypot(x-destination.x,z-destination.z),parent:node});
+      if(closed.has(key(x,z))||!free(x,z)||!free(x,node.z)||!free(node.x,z))continue;
+      add(x,z,node.g+Math.hypot(dx,dz),node);
     }
   }
-  if(!end||!validPosition(destination.x,destination.z))return [];
-  const path=[];while(end.parent){path.unshift({x:end.x,z:end.z});end=end.parent;}
-  path.push({x:destination.x,z:destination.z});return path;
+  if(!end)return [];
+  const path=[];for(let node=end;node;node=node.parent)path.unshift({x:node.x,z:node.z});
+  path.push({x:destination.x,z:destination.z});
+  // The first cells may lie behind the walker: start at the furthest early one in plain sight.
+  let skip=0;for(let i=1;i<Math.min(4,path.length);i++)if(clearLine(begin,path[i],validPosition))skip=i;
+  return path.slice(skip);
 }
 export function nearestReachableBench(position,benches,validPosition,pointForBench){
   const sorted=[...benches].sort((a,b)=>Math.hypot(position.x-a.x,position.z-a.z)-Math.hypot(position.x-b.x,position.z-b.z));
@@ -48,19 +103,7 @@ export function nearestReachableBench(position,benches,validPosition,pointForBen
   return null;
 }
 export function findPicnicRoute(position,picnicSpots,validPosition){
-  // Allow for the walker rounding grid corners as it approaches a waypoint.
-  // A diagonal beside a tree or the narrow end of a bench needs extra clearance.
-  const cells=new Map();
-  function clearForPicnic(x,z){
-    const key=x+','+z;
-    if(!cells.has(key)){
-      const clear=validPosition(x,z)&&validPosition(x-.5,z)&&validPosition(x+.5,z)
-        &&validPosition(x,z-.5)&&validPosition(x,z+.5);
-      cells.set(key,clear);
-    }
-    return cells.get(key);
-  }
-  return nearestReachableBench(position,picnicSpots,clearForPicnic,
+  return nearestReachableBench(position,picnicSpots,validPosition,
     (spot,dx,dz)=>({x:spot.x+dx,z:spot.z+dz}));
 }
 export function trailGraph(trails){

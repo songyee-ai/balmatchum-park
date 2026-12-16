@@ -1,3 +1,5 @@
+import {supportJoints} from './joint-support.js';
+import {finish} from './surface-detail.js';
 // The walker as a skinned model (dist/models/walker.glb, made by tools/blender/rig_walker.py).
 // The park keeps posing the walker the way it always has: it turns two legs and two
 // knees, lowers and tilts the body, and asks for a wrist position per arm. This
@@ -11,7 +13,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export const walkerUrl=new URL('./models/walker.glb?v=20261215-tailored1',import.meta.url).href;
+export const walkerUrl=new URL('./models/walker.glb?v=20261216-outfit3',import.meta.url).href;
 const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker23`,import.meta.url).href;
 let pending=null;
 export const loadWalker=()=>pending||(pending=new GLTFLoader().loadAsync(walkerUrl).catch(error=>{pending=null;throw error;}));
@@ -32,6 +34,8 @@ export function dressWalker(person,gltf){
     if(object.isMesh){object.castShadow=object.receiveShadow=true;object.frustumCulled=false;material=object.material;if(object.morphTargetDictionary)shapes=object;}
     if(object.isBone)bones[object.userData.name||object.name]=object;
   });
+  const support=supportJoints(shapes);
+  finish(material,'cloth',.22);
   root.updateWorldMatrix(true,true);
   const toRoot=new THREE.Matrix4().copy(root.matrixWorld).invert(),rest={},scale=new THREE.Vector3();
   for(const [name,bone] of Object.entries(bones)){
@@ -153,7 +157,7 @@ export function dressWalker(person,gltf){
       }
       const follow=1-Math.exp(-dt*4);gazeYaw=THREE.MathUtils.lerp(gazeYaw,yaw,follow);gazePitch=THREE.MathUtils.lerp(gazePitch,pitch,follow);
       headTurn.setFromEuler(euler.set(head.rotation.x-lean*.6-breath+gazePitch,head.rotation.y-twist*.8+gazeYaw,head.rotation.z+shift*.6,'YXZ'));
-      turn('head',headTurn);
+      turn('head',headTurn);support();
       model.updateWorldMatrix(true,true);
     },
     // Arms: the park has placed shoulder, elbow and wrist for each arm in the body's own space.
@@ -173,6 +177,7 @@ export function dressWalker(person,gltf){
         foreTurn.setFromUnitVectors(carried,direction).multiply(arc).multiply(rest['foreArm.'+r.tag].model);
         foreBone.quaternion.copy(upperTurn).invert().multiply(foreTurn);
       }
+      support();
     }
   });
   person.pose(1,{});

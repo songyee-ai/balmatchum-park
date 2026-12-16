@@ -1,13 +1,14 @@
+import {ground as groundMaterial,wood,finish} from './surface-detail.js';
 import {setupBoatRide} from './boat-ride.js?v=20261215-moon';
 import {createDuckFamily} from './duck-family.js?v=20261215-boat2';
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
-import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261215-hills';
+import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261216-face5';
 import {buildLake} from './lake-scene.js?v=20261215-moon';
-import {boatFits,duckLoop,sunsetHill,companionHill,pergolaSite,gazeboSite,fountainSite,birchGrove,trailCurve,shore,island,bridge,lakeCourse,bridgeCoords,bridgePoint,bridgeDeck,bridgeApproach,inLake,fieldWorld,borderTrees,boundary,woodlandEdge,trails,junctions,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261215-moon';
-import {findParkPath as findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail} from './navigation.js?v=20261215-hills';
-import {solveArm} from './arm-pose.js?v=20261202-sound1';
-import {loadWalker,dressWalker} from './rigged-walker.js?v=20261215-tailored1';
+import {boatFits,duckLoop,sunsetHill,companionHill,playgroundHill,pergolaSite,gazeboSite,fountainSite,birchGrove,trailCurve,shore,island,bridge,lakeCourse,bridgeCoords,bridgePoint,bridgeDeck,bridgeApproach,inLake,fieldWorld,borderTrees,boundary,woodlandEdge,trails,junctions,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261215-moon';
+import {findParkPath as findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail,clearLine,nearestValid,slideStep} from './navigation.js?v=20261216-clear1';
+import {solveArm,legSwing,armSwing} from './arm-pose.js?v=20261216-gait1';
+import {loadWalker,dressWalker} from './rigged-walker.js?v=20261216-outfit3';
 import {createDuskLighting} from './dusk-lighting.js?v=20261202-sound1';
 import {createTreeFade} from './tree-fade.js?v=20261212-signs4';
 import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
@@ -39,7 +40,7 @@ try {
   throw err;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false); // CSS sizes the canvas; a fixed inline width would keep a phone zoomed out after it turns upright.
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -83,6 +84,7 @@ function mat(color, extra = {}) {
 }
 const sphereGeo = new THREE.SphereGeometry(1, 12, 9);
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const roundGeo = new THREE.CylinderGeometry(1,1,1,24);
 const cylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
 function mesh(geo, material, pos, scale, parent = scene, shadow = true) {
   const m = new THREE.Mesh(geo, material);
@@ -94,8 +96,9 @@ function mesh(geo, material, pos, scale, parent = scene, shadow = true) {
   return m;
 }
 function ball(color, pos, scale, parent, shadow = true) { return mesh(sphereGeo, mat(color), pos, scale, parent, shadow); }
-function box(color, pos, scale, parent, shadow = true) { return mesh(boxGeo, mat(color), pos, scale, parent, shadow); }
-function cylinder(color, pos, scale, parent, shadow = true) { return mesh(cylinderGeo, mat(color), pos, scale, parent, shadow); }
+function box(color, pos, scale, parent, shadow = true) { const board=wood(color,scale);
+  return mesh(board?.[0]??boxGeo,board?.[1]??mat(color),pos,scale,parent,shadow); }
+function cylinder(color, pos, scale, parent, shadow = true) { return mesh(scale[0]>=.6?roundGeo:cylinderGeo, mat(color), pos, scale, parent, shadow); }
 function disk(color, x, z, rx, rz, y = .055, opacity = 1, parent = scene) {
   const m = mesh(new THREE.CircleGeometry(1, 40), mat(color, { transparent: opacity < 1, opacity, depthWrite: opacity === 1 }), [x, y, z], [rx, rz, 1], parent, false);
   m.rotation.x = -Math.PI / 2;
@@ -109,15 +112,19 @@ function rand(a,b) { return a + (b-a)*random(); }
 const landShape=new THREE.Shape();
 boundary.forEach((p,i)=>i?landShape.lineTo(p.x,-p.z):landShape.moveTo(p.x,-p.z));landShape.closePath();
 const land=mesh(new THREE.ExtrudeGeometry(landShape,{depth:1.1,bevelEnabled:false,steps:1}),mat('#bacb9d'),[0,-1.12,0],null,scene,false);land.rotation.x=-Math.PI/2;
-const surface=mesh(new THREE.ShapeGeometry(landShape),mat('#c5d2ad'),[0,0,0],null,scene,false);surface.rotation.x=-Math.PI/2;
+const lawn=new THREE.ShapeGeometry(landShape);
+const surface=mesh(lawn,groundMaterial(lawn,'#c5d2ad','grass','y'),[0,0,0],null,scene,false);surface.rotation.x=-Math.PI/2;
 for(const site of [sunsetHill,companionHill]){
   const geo=new THREE.PlaneGeometry(site.r*2,site.r*2,72,72);
   geo.rotateX(-Math.PI/2);geo.translate(site.x,0,site.z);
   const v=geo.attributes.position;
   for(let i=0;i<v.count;i++)v.setY(i,terrainHeight(v.getX(i),v.getZ(i))-.005);
-  geo.computeVertexNormals();mesh(geo,mat(site===sunsetHill?'#d4c995':'#b5c895'),null,null,scene,false);
+  geo.computeVertexNormals();mesh(geo,groundMaterial(geo,site===sunsetHill?'#d4c995':'#b5c895','grass','z',.009),null,null,scene,false);
 }
-disk('#c7d3ae', 2, 0, 30, 27, .005);
+const meadow=disk('#c7d3ae', 2, 0, 30, 27, .005);
+const meadowUV=meadow.geometry.attributes.uv;
+for(let i=0;i<meadowUV.count;i++)meadowUV.setXY(i,meadowUV.getX(i)*15,meadowUV.getY(i)*13.5);
+meadow.material=finish(meadow.material.clone(),'earth',.63);
 const trailCurves=trails.map(t=>trailCurve(t.points));
 const playgroundPath=trailCurve(playgroundApproach);
 const playgroundPathSamples=playgroundPath.getPoints(70);
@@ -147,11 +154,13 @@ function trailMesh(vertices,indices){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
   geo.setIndex(indices);geo.computeVertexNormals();
-  return mesh(geo,mat(trailColor,{side:THREE.DoubleSide}),null,null,scene,false);
+  return mesh(geo,groundMaterial(geo,trailColor,'path'),null,null,scene,false);
 }
 function ribbon(curve,width){
   // Several strips across the width keep the road on top of the curved hill.
-  const points=curve.getPoints(180),across=6,vertices=[],indices=[];
+  const points=curve.getPoints(180);
+  const hilly=points.some(p=>bridgeDeck(p.x,p.z,-width/2)||[sunsetHill,companionHill,playgroundHill].some(h=>Math.hypot(p.x-h.x,p.z-h.z)<h.r+width/2));
+  const across=hilly?6:1,vertices=[],indices=[];
   points.forEach((p,i)=>{
     const tangent=curve.getTangent(i/(points.length-1)),nx=-tangent.z,nz=tangent.x;
     for(let j=0;j<=across;j++){const offset=(j/across-.5)*width,x=p.x+nx*offset,z=p.z+nz*offset;vertices.push(x,trailLift+terrainHeight(x,z),z);}
@@ -160,7 +169,7 @@ function ribbon(curve,width){
   return trailMesh(vertices,indices);
 }
 function trailCap(x,z,radius){
-  const rings=4,segments=40,vertices=[x,trailLift+terrainHeight(x,z),z],indices=[];
+  const rings=[sunsetHill,companionHill,playgroundHill].some(h=>Math.hypot(x-h.x,z-h.z)<h.r+radius)||bridgeDeck(x,z,-radius)?4:1,segments=40,vertices=[x,trailLift+terrainHeight(x,z),z],indices=[];
   for(let r=1;r<=rings;r++)for(let s=0;s<segments;s++){const a=s/segments*Math.PI*2,px=x+Math.sin(a)*radius*r/rings,pz=z+Math.cos(a)*radius*r/rings;vertices.push(px,trailLift+terrainHeight(px,pz),pz);}
   for(let s=0;s<segments;s++){
     const n=(s+1)%segments;indices.push(0,1+s,1+n);
@@ -776,10 +785,19 @@ function advanceAutoTrail(){
   }
 }
 function startAutoWalk(){
-  let nearest=Infinity;
-  trailSamples.forEach((points,edge)=>points.forEach((point,index)=>{const distance=person.group.position.distanceToSquared(point);if(distance<nearest){nearest=distance;autoEdge=edge;autoIndex=index;}}));
+  // The closest point of every trail, nearest trail first, until one can be reached.
+  const entries=trailSamples.map((points,edge)=>{
+    let nearest=Infinity,index=0;
+    points.forEach((point,i)=>{const distance=person.group.position.distanceToSquared(point);if(distance<nearest){nearest=distance;index=i;}});
+    return {edge,index,nearest};
+  }).sort((a,b)=>a.nearest-b.nearest);
+  let path=[];
+  for(const {edge,index} of entries.slice(0,6)){
+    autoEdge=edge;autoIndex=index;path=findPath(person.group.position,trailSamples[edge][index],validPosition);
+    if(path.length)break;
+  }
   autoDirection=1;autoVisits[autoEdge]++;
-  autoEntry=findPath(person.group.position,trailSamples[autoEdge][autoIndex],validPosition).map(p=>new THREE.Vector3(p.x,terrainHeight(p.x,p.z),p.z));
+  autoEntry=path.map(p=>new THREE.Vector3(p.x,terrainHeight(p.x,p.z),p.z));
 }
 function setAuto(value){state.auto=value;$('auto').setAttribute('aria-pressed',String(value));$('auto').querySelector('span').textContent=value?'산책 멈추기':'자동 산책';}
 function setRest(value){
@@ -791,8 +809,10 @@ function setRest(value){
   if(value){beginBenchRest();return;}
   if(state.restPhase!=='idle')$('pet-mood').textContent='당신 곁에서 행복해요';
   if(state.restPhase==='seated'||state.restPhase==='seating'){
-    const exit=benchPoint(state.bench,-.7,2.4);person.group.position.set(exit.x,0,exit.z);
-    const petExit=benchPoint(state.bench,.8,2.4);petModel.group.position.set(petExit.x,0,petExit.z);
+    // Stand up where there is room; the spot right in front may hold a table or a tree.
+    const standAt=spots=>{const points=spots.map(([x,z])=>benchPoint(state.bench,x,z));return points.find(q=>validPosition(q.x,q.z))??nearestValid(points[0],validPosition)??points[0];};
+    const exit=standAt([[-.7,2.4],[-1.4,2.4],[-.7,3.1],[-1.8,2.1]]);person.group.position.set(exit.x,0,exit.z);
+    const petExit=standAt([[.8,2.4],[1.5,2.4],[.8,3.1],[1.8,2.1]]);petModel.group.position.set(petExit.x,0,petExit.z);
   }
   state.rest=false;state.restPhase='idle';state.bench=null;seatProgress=0;state.target=null;route.length=0;marker.visible=false;
   person.group.position.y=0;petModel.group.position.y=0;petModel.root.rotation.x=0;
@@ -805,7 +825,7 @@ function beginBenchRest(selected=null){
   stopGroundActions();
   endBagWater();
   const found=nearestReachableBench(person.group.position,selected?[selected]:benches,validPosition,benchPoint);
-  if(!found){toast('이곳에서는 벤치까지 갈 수 없어요. 산책길로 조금 이동해주세요.');return;}
+  if(!found){toast('벤치까지 길이 없어요. 산책길로 조금 이동해주세요.');return;}
   setAuto(false);keys.clear();touchMove.set(0,0);state.petting=0;state.rest=false;state.restPhase='walking';state.bench=found.bench;
   state.target=new THREE.Vector3(found.approach.x,0,found.approach.z);plannedTarget=state.target;
   route.splice(0,route.length,...found.path.map(p=>new THREE.Vector3(p.x,terrainHeight(p.x,p.z),p.z)));marker.position.copy(state.target);marker.position.y=.14+terrainHeight(marker.position.x,marker.position.z);marker.visible=true;
@@ -984,7 +1004,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
     const deckHit=raycaster.intersectObjects(boards,false)[0];
     if(deckHit?point.copy(deckHit.point):raycaster.ray.intersectPlane(groundPlane,point)){
       if(!insidePark(point.x,point.z)||inPond(point.x,point.z)){toast('공원 안의 산책길을 골라주세요.');}
-      else{setAuto(false);setRest(false);state.target=point;marker.position.set(point.x,terrainHeight(point.x,point.z)+.14,point.z);marker.visible=true;}
+      else{const open=nearestValid(point,validPosition);if(open)point.set(open.x,point.y,open.z);setAuto(false);setRest(false);state.target=point;marker.position.set(point.x,terrainHeight(point.x,point.z)+.14,point.z);marker.visible=true;}
     }
   }
   drag=null;
@@ -998,7 +1018,7 @@ let inspectView=false;
 if(new URLSearchParams(location.search).has('inspect'))window.parkInspect=(z=6,pitch=.25,yaw=cameraYaw)=>{inspectView=z>0;zoom=z||1;cameraPitch=z?pitch:.76;cameraYaw=yaw;resize();};
 // Also for checking: the park's own objects, so a pose can be set up without walking there.
 if(window.parkInspect)window.parkDebug={showScene:(breed,sceneId)=>eventScene.play(breed,sceneId),memory:()=>memory,state,person,scene,obstacles,parkLamps,pet:()=>petModel,walkToCafe,get zoom(){return zoom;},
-  playground:playground.active,camera,get water(){return {elapsed:parkWaterElapsed,fill:parkWaterFill,drinking:parkDrinkAt!==null};}};
+  playground:playground.active,camera,nav:{validPosition,benches,cafeTables,places:()=>bigMapPlaces,go:(x,z)=>{stopForInteraction();state.target=new THREE.Vector3(x,0,z);},get target(){return state.target;}},get water(){return {elapsed:parkWaterElapsed,fill:parkWaterFill,drinking:parkDrinkAt!==null};}};
 renderer.domElement.addEventListener('wheel',event=>{if(boatRide.active())return;event.preventDefault();changeZoom(zoom-event.deltaY*.0005);},{passive:false});
 const touchMove=new THREE.Vector2();
 const joystick=$('joystick'),knob=joystick.firstElementChild;
@@ -1019,6 +1039,17 @@ function planRoute(destination){
   return route.length>0;
 }
 let plannedTarget=null;
+// The friend's own way around whatever stands between it and its place beside the walker.
+const petRoute=[],petRouteGoal=new THREE.Vector3();let petRouteAge=0;
+// Its usual place may be inside a bench or behind a tree: take the closest open place around the walker.
+function openSideFor(walker,goal){
+  if(clearLine(walker,goal,validPosition))return;
+  const usual=Math.atan2(goal.x-walker.x,goal.z-walker.z);
+  for(const reach of [1.25,.9])for(const turn of [.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,Math.PI]){
+    const x=walker.x+Math.sin(usual+turn)*reach,z=walker.z+Math.cos(usual+turn)*reach;
+    if(clearLine(walker,{x,z},validPosition)){goal.x=x;goal.z=z;return;}
+  }
+}
 const mapTrees=[...borderTrees,...birches,...islandTrees];
 const courseLine=Array.from({length:100},(_,i)=>lakeCourse(i/100));
 const minimap=$('minimap'),mapContext=minimap.getContext('2d');
@@ -1026,15 +1057,19 @@ const xs=boundary.map(p=>p.x),zs=boundary.map(p=>p.z);
 const mapCenterX=(Math.min(...xs)+Math.max(...xs))/2,mapCenterZ=(Math.min(...zs)+Math.max(...zs))/2;
 const mapScale=Math.min((minimap.width-10)/(Math.max(...xs)-Math.min(...xs)),(minimap.height-10)/(Math.max(...zs)-Math.min(...zs)));
 minimap.title='지도를 누르면 그곳으로 걸어가요';minimap.style.cursor='pointer';
+// On a phone the small map is too small to aim at: the whole card opens the large one.
+const phoneMap=()=>innerWidth<=760;
+minimap.parentElement.addEventListener('click',event=>{if(phoneMap()&&!event.target.closest('button'))openBigMap();});
 minimap.addEventListener('click',event=>{
-  if(!state.started)return;
+  if(!state.started||phoneMap())return;
   const rect=minimap.getBoundingClientRect(),x=((event.clientX-rect.left)/rect.width*minimap.width-minimap.width/2)/mapScale+mapCenterX,z=((event.clientY-rect.top)/rect.height*minimap.height-minimap.height/2)/mapScale+mapCenterZ;
   const mat=nearestMat(x,z);
   // Give the small canvas symbols a finger-sized hit area; nearby symbols share the midpoint.
   const hitRadius=(event.pointerType==='touch'?11:5)*minimap.width/(rect.width*mapScale);
   if(Math.hypot(mat.x-x,mat.z-z)<=hitRadius){walkToMat(mat);return;}
-  if(!validPosition(x,z)){toast('지도에서 산책길이나 빈 마당을 골라주세요.');return;}
-  setAuto(false);setRest(false);state.target=new THREE.Vector3(x,0,z);marker.position.set(x,terrainHeight(x,z)+.14,z);marker.visible=true;
+  const open=insidePark(x,z)&&!inPond(x,z)?nearestValid({x,z},validPosition):null;
+  if(!open){toast('지도에서 산책길이나 빈 마당을 골라주세요.');return;}
+  setAuto(false);setRest(false);state.target=new THREE.Vector3(open.x,0,open.z);marker.position.set(open.x,terrainHeight(open.x,open.z)+.14,open.z);marker.visible=true;
 });
 // The minimap and the large map share one drawing; each passes its own canvas context and scale.
 function drawMap(ctx=mapContext,scale=mapScale){
@@ -1085,7 +1120,8 @@ function drawMap(ctx=mapContext,scale=mapScale){
   ctx.save();ctx.translate(playgroundSite.x,playgroundSite.z);ctx.rotate(playgroundSite.angle);
   ctx.fillStyle='#e6dcb8';ctx.strokeStyle='#a99a6e';ctx.lineWidth=1.2/scale;ctx.beginPath();ctx.roundRect(-playgroundSite.rx,-playgroundSite.rz,playgroundSite.rx*2,playgroundSite.rz*2,2.4);ctx.fill();ctx.stroke();ctx.restore();
   // One dot stands for the walker and the pet together, on both maps.
-  const p=person.group.position;ctx.fillStyle='#fdfdf1';ctx.beginPath();ctx.arc(p.x,p.z,2.4,0,6.28);ctx.fill();ctx.fillStyle='#637e4e';ctx.beginPath();ctx.arc(p.x,p.z,1.4,0,6.28);ctx.fill();ctx.restore();
+  const p=person.group.position,phone=phoneMap(),small=phone&&ctx===mapContext;
+  ctx.fillStyle='#fdfdf1';ctx.beginPath();ctx.arc(p.x,p.z,small?11:phone?3.2:2.4,0,6.28);ctx.fill();ctx.fillStyle=phone?'#cf5a2e':'#637e4e';ctx.beginPath();ctx.arc(p.x,p.z,small?7.6:phone?2.1:1.4,0,6.28);ctx.fill();ctx.restore();
 }
 const discoveries=[{id:'pond',x:-7,z:-3,r:10,name:'연꽃 연못',message:'물결을 바라보니 마음도 잔잔해져요.'},{id:'flowers',x:10,z:-3,r:6,name:'바람 꽃밭',message:'꽃향기에 친구도 잠깐 발걸음을 멈춰요.'},{id:'bench',x:9,z:10,r:3.7,name:'햇살 쉼터',message:'따뜻한 햇살 아래, 잠깐 쉬어갈까요?'},{id:'birch',...birchGrove,r:9,name:'자작나무 숲길',message:'하얀 나무 사이로 바람이 속삭여요.'},{id:'picnic',x:picnicZone.x,z:picnicZone.z,r:12,name:'만남의 광장',message:'나무로 둘러싸인 광장에서 잠깐 쉬어가요.'},{id:'sunset',...sunsetHill,r:10,name:'노을 언덕',message:'넓은 하늘과 따뜻한 노을이 반겨요.'},{id:'meadow',x:-30,z:20,r:9,name:'들꽃 오솔길',message:'구불구불한 길에서 작은 꽃을 만나요.'}];
 discoveries.push({id:'lake',x:3,z:-30,r:13,name:'오리배 호수',message:'물 위를 둥둥 떠다니는 오리배를 만났어요.'},{id:'statue',...companionHill,r:10,name:'동행의 언덕',message:'언덕 위 강아지와 고양이 조각이 반겨줘요.'},{id:'gazebo',x:-32,z:-23,r:6,name:'숲정자',message:'나무 그늘 아래 오래 머물러도 좋아요.'},{id:'fountain',...fountainSite,r:10,name:'물빛 분수',message:'정원의 작은 물방울이 반짝여요.'});
@@ -1122,7 +1158,7 @@ function walkToPlace(x,z,reach,name){
   }
   spots.sort((a,b)=>Math.hypot(a.x-here.x,a.z-here.z)-Math.hypot(b.x-here.x,b.z-here.z));
   const destination=spots.slice(0,8).find(spot=>planRoute(spot));
-  if(!destination){toast(`${name}까지 가는 길을 찾지 못했어요. 산책길로 조금 이동해 주세요.`);return;}
+  if(!destination){toast(`${name}까지 길이 없어요. 조금 이동해 주세요.`);return;}
   state.target=plannedTarget=destination;
   marker.position.set(destination.x,terrainHeight(destination.x,destination.z)+.14,destination.z);marker.visible=true;
   const finalConsonant=(name.charCodeAt(name.length-1)-0xac00)%28;
@@ -1266,7 +1302,18 @@ function updateWorldInteractions(){
 // A place name gives way while a prompt button or the walk panel sits on top of it.
 const promptSizes={},coverRects=[],labelPoint=new THREE.Vector3(),overlays=[$('walk-panel'),document.querySelector('.map-card'),$('walk-controls')];
 let panelRects=[],panelRectAge=0;
-addEventListener('resize',()=>{panelRectAge=0;for(const id in promptSizes)delete promptSizes[id];});
+const pairCenterHeight=1.05;
+let freeOffset=0,freeOffsetAge=0;
+// How far (px) below the screen centre to place the pair: halfway to the middle of the space between the top cards and the walk tools.
+function freeCenterOffset(){
+  if(--freeOffsetAge<0){
+    freeOffsetAge=45;
+    const top=$('walk-panel').getBoundingClientRect().bottom,bottom=$('walk-controls').getBoundingClientRect().top;
+    if(bottom>top)freeOffset=(top+bottom-innerHeight)/4;
+  }
+  return freeOffset;
+}
+addEventListener('resize',()=>{panelRectAge=freeOffsetAge=0;for(const id in promptSizes)delete promptSizes[id];});
 function hideCoveredLabels(){
   if(--panelRectAge<0){
     panelRectAge=45;
@@ -1287,7 +1334,7 @@ function hideCoveredLabels(){
 updateCafeMenu();updateSnackBasket();
 function resize(){
   const aspect=innerWidth/innerHeight,view=state.started?(innerWidth<760?28:34):(innerWidth<760?65:82);
-  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=zoom;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=zoom;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);
 }
 addEventListener('resize',resize);resize();
 const forward=new THREE.Vector3(),right=new THREE.Vector3(),velocity=new THREE.Vector3(),temp=new THREE.Vector3();
@@ -1317,7 +1364,7 @@ function poseArms(walking,seated,t,dt,photoWrists=null,onSeat=seated,playWrist=n
     const shoulder=m.shoulder(arm.side);
     // Resting arms hang almost straight and swing opposite the legs; a forward
     // swing lifts the hand a little. Seated, the hands rest on the lap.
-    const swing=walking?Math.sin(walkCycle+(arm.side>0?0:Math.PI)):0;
+    const swing=walking?armSwing(walkCycle,arm.side):0;
     const idle=seated?new THREE.Vector3(arm.side*lap[0],lap[1],lap[2]):new THREE.Vector3(arm.side*m.hang.x,m.hang.y+Math.max(0,swing)*m.hang.lift,walking?swing*m.hang.swing:.03);
     const active=state.petting>0&&arm.side===1;
     const feeding=((snackFeeding&&snackTime>0)||playgroundTreatTime>0)&&arm.side===1;
@@ -1967,14 +2014,17 @@ function animate(now){
   velocity.set(0,0,0);
   if(state.started){
     state.elapsed+=dt;
+    let onPlannedLeg=false;
     if(!state.rest&&!picnic.active()&&state.petting<=0&&!petDiscovery&&!play&&parkWaterElapsed===null&&!bagWater&&playgroundTreatTime===0&&!$('cafe-dialog').open&&!$('snack-dialog').open&&!boothDialog.open){
       if(state.auto){
         let target=autoEntry.length?autoEntry[0]:trailSamples[autoEdge][autoIndex];
-        if(Math.hypot(p.x-target.x,p.z-target.z)<.25){if(autoEntry.length)autoEntry.shift();else advanceAutoTrail();target=autoEntry.length?autoEntry[0]:trailSamples[autoEdge][autoIndex];}
-        velocity.copy(target).sub(p);
+        if(Math.hypot(p.x-target.x,p.z-target.z)<(autoEntry.length?.02:.25)){if(autoEntry.length)autoEntry.shift();else advanceAutoTrail();target=autoEntry.length?autoEntry[0]:trailSamples[autoEdge][autoIndex];}
+        velocity.copy(target).sub(p);onPlannedLeg=autoEntry.length>0;
       }else if(state.target){
         if(plannedTarget!==state.target){plannedTarget=state.target;if(!planRoute(state.target)){toast('조금 더 가까운 산책길을 골라주세요.');state.target=null;marker.visible=false;}}
-        if(route.length){velocity.copy(route[0]).sub(p);if(Math.hypot(velocity.x,velocity.z)<.3)route.shift();}
+        // Reach every corner before turning: cutting it could clip the bench the path goes around.
+        while(route.length&&Math.hypot(route[0].x-p.x,route[0].z-p.z)<.02)route.shift();
+        if(route.length){velocity.copy(route[0]).sub(p);onPlannedLeg=true;}
         else {state.target=null;marker.visible=false;if(state.restPhase==='walking')sitOnBench();}
       }else{
         const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touchMove.x;
@@ -1982,14 +2032,19 @@ function animate(now){
         forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));right.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));velocity.addScaledVector(forward,z).addScaledVector(right,x);
       }
       velocity.y=0;
-      if(velocity.length()>.03){
+      const standing=validPosition(p.x,p.z),wantsToMove=velocity.lengthSq()>1e-8;
+      if(!standing&&wantsToMove&&!onPlannedLeg){
+        // Left inside an obstacle, by a pose or a scene: step out to open ground first.
+        const out=nearestValid(p,validPosition);if(out)velocity.set(out.x-p.x,0,out.z-p.z);
+      }
+      if(onPlannedLeg?wantsToMove:velocity.length()>.03||!standing&&wantsToMove){
         velocity.clampLength(0,dt*2.75);
         const old=p.clone();
-        if(validPosition(p.x+velocity.x,p.z+velocity.z))p.add(velocity);
-        else if(validPosition(p.x+velocity.x,p.z))p.x+=velocity.x;
-        else if(validPosition(p.x,p.z+velocity.z))p.z+=velocity.z;
+        // Planned legs were checked along their whole length; free steering slides along what it meets.
+        if(onPlannedLeg||!standing)p.add(velocity);
+        else{const next=slideStep(p,velocity.x,velocity.z,validPosition);if(next){p.x=next.x;p.z=next.z;}}
         const moved=old.distanceTo(p);state.steps+=moved*1.7;
-        if(moved<.001&&state.target){blockedTime+=dt;if(blockedTime>1){state.target=null;marker.visible=false;route.length=0;blockedTime=0;if(state.restPhase==='walking')setRest(false);toast('다른 방향의 산책길을 골라주세요.');}}else blockedTime=0;
+        if(moved<.001&&state.target&&!onPlannedLeg){blockedTime+=dt;if(blockedTime>1){state.target=null;marker.visible=false;route.length=0;blockedTime=0;if(state.restPhase==='walking')setRest(false);toast('다른 방향의 산책길을 골라주세요.');}}else blockedTime=0;
         velocity.copy(p).sub(old);
         if(moved>.001){person.group.rotation.y=THREE.MathUtils.lerp(person.group.rotation.y,Math.atan2(velocity.x,velocity.z)+Math.round((person.group.rotation.y-Math.atan2(velocity.x,velocity.z))/(Math.PI*2))*Math.PI*2,1-Math.exp(-dt*10));walkCycle+=dt*8;}
       }
@@ -2028,12 +2083,14 @@ function animate(now){
     person.group.rotation.y=THREE.MathUtils.lerp(person.group.rotation.y,angle+Math.round((person.group.rotation.y-angle)/(Math.PI*2))*Math.PI*2,1-Math.exp(-dt*5));
   }
   const walking=velocity.length()>.001&&!state.rest;
-  person.legs.forEach((leg,i)=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,walking?Math.sin(walkCycle+i*Math.PI)*.5:seated?-Math.PI/2:0,.2));
+  person.legs.forEach((leg,i)=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,walking?legSwing(walkCycle,i)*.5:seated?-Math.PI/2:0,.2));
   person.knees.forEach(k=>k.rotation.x=THREE.MathUtils.lerp(k.rotation.x,seated?Math.PI/2:0,.2));
   person.root.position.y=THREE.MathUtils.lerp(person.root.position.y,walking?Math.abs(Math.sin(walkCycle))*.055:0,.15);
   const petPos=petModel.group.position;
   const side=state.petting>0?1.02:1.2,ahead=state.petting>0?.25:-.65;
   const petGoal=new THREE.Vector3(p.x+Math.cos(person.group.rotation.y)*side+Math.sin(person.group.rotation.y)*ahead,0,p.z-Math.sin(person.group.rotation.y)*side+Math.cos(person.group.rotation.y)*ahead);
+  const strolling=!play&&parkWaterElapsed===null&&!bagWater&&!discovery&&!seated;
+  if(strolling)openSideFor(p,petGoal);
   if(play)petGoal.copy(play.goal);
   if(parkWaterElapsed!==null){
     if(parkWaterRoute.length&&Math.hypot(petPos.x-parkWaterRoute[0].x,petPos.z-parkWaterRoute[0].z)<.25)parkWaterRoute.shift();
@@ -2067,11 +2124,22 @@ function animate(now){
   if(petFollowing){
     temp.normalize();const speed=play?(play.cat?2.7:4.4):discovery?2.8:distance>4?4.8:3.2;
     const step=Math.min(distance,dt*speed),nx=petPos.x+temp.x*step,nz=petPos.z+temp.z*step;
-    if(validPosition(nx,nz)){petPos.x=nx;petPos.z=nz;}
+    if(seated||clearLine(petPos,petGoal,validPosition)){petRoute.length=0;petPos.x=nx;petPos.z=nz;}
     else{
-      // Stay on dry land; reunite nearby if an obstacle separates the pair.
-      for(const offset of [Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){const angle=Math.atan2(temp.x,temp.z)+offset,x=petPos.x+Math.sin(angle)*step,z=petPos.z+Math.cos(angle)*step;if(validPosition(x,z)){petPos.set(x,0,z);break;}}
-      if(distance>8&&validPosition(petGoal.x,petGoal.z))petPos.copy(petGoal);
+      // Something stands between the pair: walk around it instead of pushing against it.
+      petRouteAge-=dt;
+      if(petRouteAge<=0&&(!petRoute.length||Math.hypot(petRouteGoal.x-petGoal.x,petRouteGoal.z-petGoal.z)>.8)){
+        petRouteAge=.35;petRouteGoal.copy(petGoal);
+        const open=nearestValid(petGoal,validPosition),path=open?findPath(petPos,open,validPosition):[];
+        petRoute.splice(0,petRoute.length,...path);
+        if(!path.length&&strolling&&distance>4)petPos.copy(petGoal);
+      }
+      while(petRoute.length&&Math.hypot(petRoute[0].x-petPos.x,petRoute[0].z-petPos.z)<.02)petRoute.shift();
+      if(petRoute.length){
+        temp.set(petRoute[0].x-petPos.x,0,petRoute[0].z-petPos.z);
+        const leg=Math.min(temp.length(),dt*speed);temp.normalize();
+        petPos.x+=temp.x*leg;petPos.z+=temp.z*leg;
+      }
     }
     if(distance>.02){const angle=Math.atan2(temp.x,temp.z);petModel.group.rotation.y=THREE.MathUtils.lerp(petModel.group.rotation.y,angle+Math.round((petModel.group.rotation.y-angle)/(Math.PI*2))*Math.PI*2,1-Math.exp(-dt*8));}
   }
@@ -2163,9 +2231,12 @@ function animate(now){
   $('app').classList.toggle('on-bridge',nearBridge);
   bridgeView=THREE.MathUtils.lerp(bridgeView,nearBridge&&innerWidth<760&&!inspectView?1:0,1-Math.exp(-dt*4));
   const focus=state.started?new THREE.Vector3(p.x-2,p.y,p.z-2):new THREE.Vector3(-3,0,1);
-  if(innerWidth<760)focus.set(state.started?p.x:p.x-2,0,state.started?p.z-3:5);
+  const followPair=state.started&&innerWidth<=760&&!inspectView;
+  if(innerWidth<760&&!state.started)focus.set(p.x-2,0,5);
   if(state.started)focus.y=p.y;
-  if(state.started)focus.lerp(temp.lerpVectors(p,petPos,.3),clamp((zoom-1)/(maxWalkZoom-1),0,1));
+  // On a phone the walker and the friend stay centred at every zoom and from every side.
+  if(followPair){focus.lerpVectors(p,petPos,.5);focus.y+=pairCenterHeight;}
+  else if(state.started)focus.lerp(temp.lerpVectors(p,petPos,.3),clamp((zoom-1)/(maxWalkZoom-1),0,1));
   if(parkWaterElapsed!==null)focus.lerp(grounds.waterSurface,.45);
   if(inspectView)focus.set(p.x,p.y+1.4,p.z);
   if(playView>.001){
@@ -2185,7 +2256,9 @@ function animate(now){
     const center=benchPoint(state.bench,0,spectating?.9+1.1*Math.max(0,Math.cos(spectateYaw)):0,spectating?1.45:1.18);
     focus.lerp(new THREE.Vector3(center.x,center.y,center.z),restBlend);
   }
-  cameraFocus.lerp(focus,1-Math.exp(-dt*(state.started?2:.5)));
+  // The slow follow trails about 1.4 m behind a walk, which is a third of a phone's half width.
+  const pairView=followPair?1-Math.max(restBlend,playView,discoveryView):0;
+  cameraFocus.lerp(focus,1-Math.exp(-dt*(state.started?2+6*pairView:.5)));
   const desiredYaw=seated?state.bench.rotation+(spectating?Math.PI+spectateYaw:0):cameraYaw;
   const targetYaw=cameraYaw+((desiredYaw-cameraYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*restBlend;
   const pitch=THREE.MathUtils.lerp(THREE.MathUtils.lerp(cameraPitch,.5,discoveryView),spectating ? .64+spectatePitch : .12,restBlend);
@@ -2213,7 +2286,13 @@ function animate(now){
   const playSize=Math.max(play?.cat?13:26,(play?.cat?10:34)/aspect);
   const sceneView=THREE.MathUtils.lerp(discoverySize,playSize,playView);
   const view=THREE.MathUtils.lerp(sceneView,portraitView,restBlend);
-  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom*(1-.3*bridgeView),1,Math.max(restBlend,discoveryView,playView));camera.updateProjectionMatrix();
+  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom*(1-.3*bridgeView),1,Math.max(restBlend,discoveryView,playView));
+  if(followPair){
+    // Lean from the screen centre towards the open space under the top cards.
+    const shift=freeCenterOffset()/innerHeight*view/camera.zoom*(1-Math.max(restBlend,playView));
+    camera.top+=shift;camera.bottom+=shift;
+  }
+  camera.updateProjectionMatrix();
   if(discovery&&discoveryTime<alertDuration){
     camera.updateMatrixWorld();
     const mark=discoveryProjection.set(petPos.x,petPos.y+(state.pet==='dog'?1.9:1.45),petPos.z).project(camera);
