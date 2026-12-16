@@ -376,3 +376,6 @@ a.primary[hidden]{display:none}
 .companion button{display:grid;place-items:center;flex-shrink:0;padding:0;color:#52694a}
 .companion button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .companion button .paw{fill:currentColor;stroke:none}
+.pointer-input :is(button,a):focus-visible{outline:none!important}
+/* The large map opens only during a walk. */
+#app:not(.started) #open-big-map{display:none}

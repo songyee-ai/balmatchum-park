@@ -1058,6 +1058,9 @@ const mapCenterX=(Math.min(...xs)+Math.max(...xs))/2,mapCenterZ=(Math.min(...zs)
 const mapScale=Math.min((minimap.width-10)/(Math.max(...xs)-Math.min(...xs)),(minimap.height-10)/(Math.max(...zs)-Math.min(...zs)));
 minimap.title='지도를 누르면 그곳으로 걸어가요';minimap.style.cursor='pointer';
 // On a phone the small map is too small to aim at: the whole card opens the large one.
+// Browsers focus the first button of an opened dialog; show its ring only to keyboard users.
+addEventListener('pointerdown',()=>document.documentElement.classList.add('pointer-input'),true);
+addEventListener('keydown',()=>document.documentElement.classList.remove('pointer-input'),true);
 const phoneMap=()=>innerWidth<=760;
 minimap.parentElement.addEventListener('click',event=>{if(phoneMap()&&!event.target.closest('button'))openBigMap();});
 minimap.addEventListener('click',event=>{
