@@ -34,10 +34,11 @@ export function createDuckFamily({scene,path,inLake,ducklings=4,reducedMotion=fa
   const length=curve.getLength(),speed=.42,gap=.62;
   const mother=duck(1,{body:'#8e7152',chest:'#b39673',head:'#6f5741',bill:'#e1a24c'});
   const babies=Array.from({length:ducklings},()=>duck(.5,{body:'#efd27a',chest:'#f6e3a0',head:'#ebcb6c',bill:'#e49a43'}));
-  for(const d of [mother,...babies])scene.add(d.g);
+  const ducks=[mother,...babies];
+  for(const d of ducks)scene.add(d.g);
   // The wake: newest position first, spaced about 0.05 apart.
   const wake=[];
-  let s=0;
+  let s=0,elapsed=0,rest=0;
   for(let back=0;back<=ducklings*gap+2;back+=.05){
     const p=curve.getPointAt(((s-back/length)%1+1)%1);wake.push({x:p.x,z:p.z});
   }
@@ -52,7 +53,12 @@ export function createDuckFamily({scene,path,inLake,ducklings=4,reducedMotion=fa
     const last=wake[wake.length-1];return {...last,yaw:0};
   }
   function update(dt,t,boats=[]){
-    s=((s+speed*Math.max(0,dt)/length)%1+1)%1;
+    elapsed+=dt;
+    const phase=elapsed%36;
+    const safe=boats.every(b=>ducks.every(({g})=> (g.position.x-b.x)**2+(g.position.z-b.z)**2>36));
+    const pause=!reducedMotion&&safe&&phase>=8&&phase<15;
+    rest=THREE.MathUtils.damp(rest,Number(pause),pause?1.55:4,dt);
+    s=((s+speed*(1-rest)*Math.max(0,dt)/length)%1+1)%1;
     const p=curve.getPointAt(s);
     // Swim aside from any boat within 5 units, never onto land.
     away.set(0,0);
@@ -68,17 +74,25 @@ export function createDuckFamily({scene,path,inLake,ducklings=4,reducedMotion=fa
       wake.unshift({x,z});
       if(wake.length>(ducklings*gap+2)/.05+20)wake.pop();
     }
-    const ducks=[mother,...babies];
     ducks.forEach((d,i)=>{
-      const spot=i?along(.55+i*gap):along(0);
+      const spot=i?along(.55+i*gap-rest*(.25+i*.085)):along(0);
       const yaw=i?spot.yaw:Math.atan2(x-(wake[3]?.x??x),z-(wake[3]?.z??z))||d.g.rotation.y;
       d.g.position.set(spot.x,.06+(reducedMotion?0:.018*Math.sin(t*3+i*1.3)),spot.z);
       d.g.rotation.y=yaw;
+      if(i&&rest>.001){
+        const side=(i%2?1:-1)*rest*.37;
+        const dx=side*Math.cos(yaw),dz=-side*Math.sin(yaw);
+        if(inLake(spot.x+dx,spot.z+dz)){d.g.position.x+=dx;d.g.position.z+=dz;}
+      }
       if(!reducedMotion){
+        const preen=rest*THREE.MathUtils.smoothstep(Math.sin(elapsed*1.34+i*1.3),-.75,.62);
+        const turn=preen*(i%2?-1:1);
+        d.neck.rotation.y=turn*2.42;
+        d.neck.position.set(turn*.19,.4-preen*.042,.3-preen*.14);
         d.inner.rotation.z=.06*Math.sin(t*4.4+i);
-        d.neck.rotation.x=.1*Math.sin(t*1.7+i*.8)+(i===0&&Math.sin(t*.35)>.93?.55:0);
+        d.neck.rotation.x=preen*(.55+.19*Math.sin(elapsed*6+i))+.1*Math.sin(t*1.7+i*.8)+(i===0&&Math.sin(t*.35)>.93?.55:0);
       }
     });
   }
-  return {update,positions:()=>[mother,...babies].map(d=>d.g.position)};
+  return {update,get resting(){return rest>.5;},positions:()=>ducks.map(d=>d.g.position)};
 }

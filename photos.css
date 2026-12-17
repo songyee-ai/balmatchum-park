@@ -91,9 +91,13 @@
   .photo-tray { bottom: max(14px, env(safe-area-inset-bottom)); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .photo-tray { left: 16px; bottom: 12px; transform: none; width: min(220px, 32vw); padding: 8px 10px; }
+  .photo-tray { left: 16px; bottom: 12px; transform: none; width: min(250px, 34vw); padding: 8px 10px; }
+  .photo-poses button { padding-inline: 4px; white-space: nowrap; }
   .photo-top { top: 10px; }
   .photo-angle { gap: 3px; }
+  /* The narrow tray keeps its title on one line: the word between the arrows gives way. */
+  .photo-angle span { display: none; }
+  #studio-title { white-space: nowrap; }
   .photo-angle button { width: 30px; height: 30px; }
 }
 

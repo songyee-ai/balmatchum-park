@@ -13,7 +13,7 @@ import {finish} from './surface-detail.js';
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-export const walkerUrl=new URL('./models/walker.glb?v=20261216-outfit3',import.meta.url).href;
+export const walkerUrl=new URL('./models/walker.glb?v=20261216-hair1',import.meta.url).href;
 const faceUrl=name=>new URL(`./models/walker-faces/${name}.webp?v=20261212-walker23`,import.meta.url).href;
 let pending=null;
 export const loadWalker=()=>pending||(pending=new GLTFLoader().loadAsync(walkerUrl).catch(error=>{pending=null;throw error;}));
@@ -36,6 +36,29 @@ export function dressWalker(person,gltf){
   });
   const support=supportJoints(shapes);
   finish(material,'cloth',.22);
+  // The head shares the clothing atlas. Use bind coordinates so the skin
+  // stays smooth as the head turns and the expression texture changes.
+  material.onBeforeCompile=shader=>{
+    const varying='varying vec4 facePoint;\n';
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      facePoint=vec4(position-vec3(0.,2.136,.29),skinIndex.x==4.0 ? smoothstep(1.79,1.845,position.y) : 0.);
+    `);
+    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+      vec3 baseNormal=normal;
+      #include <normal_fragment_maps>
+      normal=normalize(mix(normal,baseNormal,facePoint.w));
+    `).replace('#include <color_fragment>',`
+      #include <color_fragment>
+      // Feather the neutral nose patch into the adjacent painted cheeks.
+      float d=length(facePoint.xyz);
+      if(d<.084){
+        vec3 skin=mix(vec3(.784,.527,.387),vec3(.839,.604,.451),smoothstep(-.04,.025,facePoint.y));
+        skin+=vec3(.115,-.126,-.132)*exp(-1150.*dot(facePoint.xy,facePoint.xy));
+        diffuseColor.rgb=mix(diffuseColor.rgb,skin,1.-smoothstep(.062,.084,d));
+      }
+    `);
+  };
   root.updateWorldMatrix(true,true);
   const toRoot=new THREE.Matrix4().copy(root.matrixWorld).invert(),rest={},scale=new THREE.Vector3();
   for(const [name,bone] of Object.entries(bones)){

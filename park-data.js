@@ -172,7 +172,7 @@ export const trails = [
   trail('east-garden','물빛 분수길','East','U',[[56,18],[49,18],[45,15]]),
   trail('east-hill','동행 순환길','East','O',[[62,24],[57,34]]),
   trail('garden-ui','분수 정원길','U','I',[[34,13],[27,12]]),
-  trail('picnic-rv','나눔 피크닉 순환길','R','V',[[-6,42],[-4,53],[9,56],[23,54]]),
+  trail('picnic-rv','나눔 피크닉 순환길','R','V',[[-6,42],[-4,53],[5,56.9],[12,56.8],[23,54]]),
   trail('picnic-vp','나눔 피크닉 순환길','V','P',[[18,40],[17,36]]),
   trail('north-pine','솔바람길','L','Pine',[[-15,-51]]),
   trail('north-clover','토끼풀길','Pine','Clover',[[-12,-64],[-9,-66]]),
@@ -189,6 +189,7 @@ export function inWater(x,z){
   return bridgeDeck(x,z,-.3)||inLake(x,z);
 }
 export function terrainHeight(x,z){
+  if(Math.abs(x-15)<3.2&&Math.abs(z-68)<1.425||Math.abs(x-32)<2.65&&Math.abs(z-60)<5.15)return .16;
   if(bridgeDeck(x,z))return bridgeHeight(bridgeCoords(x,z).t);
   for(const site of [sunsetHill,companionHill]){
     const distance=Math.hypot(x-site.x,z-site.z);
@@ -225,8 +226,18 @@ export const benchViews=[
 ];
 export const benchConfigurations=benchViews.map(b=>[b.x,b.z,b.rotation??Math.atan2(b.lookX-b.x,b.lookZ-b.z),b.name]);
 export const picnicZone={x:7,z:46,rx:13,rz:10};
-export const picnicTables=[[2,41.5],[8,42],[14,42],[0,50],[6.5,47.5],[14,48]];
-export function reservedForPicnic(x,z){return ((x-picnicZone.x)/picnicZone.rx)**2+((z-picnicZone.z)/picnicZone.rz)**2<1;}
+export const picnicTables=[[32,57.42],[32,62.58]];
+export const southPath=[[-2,54.5],[2,59],[10,63],[16,65],[24,65],[28,61],[27,56],[23.2,52.4]];
+export const stumps=[[2.8,46.8,.55],[3.48,43.44,.58],[5.3,40.7,.51],[13.2,46.65,.53],[12,43.6,.56],[10.55,40.54,.52]].map(([x,z,r],i)=>({
+  id:'stump-'+i,x,z,r,y:0,rotation:Math.atan2(8-x,52.45-z),name:'그루터기 '+(i+1)+'번',stump:true,backless:true,side:x<8?1:-1
+}));
+export const gardenSeats=picnicTables.map(([x,z],i)=>({id:'garden-'+i,x,z:z-1.05,y:0,rotation:0,name:'피크닉 정원',garden:true}));
+export function plazaSeat(b){
+  if(b.stump)return {person:benchPoint(b,0,.27),pet:benchPoint(b,b.side*1.32,.18),personYaw:b.rotation,petYaw:b.rotation-b.side*.11};
+  if(b.garden)return {person:benchPoint(b,-.54,.04),pet:benchPoint(b,.78,0,.80),personYaw:0,petYaw:-.25};
+}
+
+export function reservedForPicnic(x,z){return (Math.abs(x-32)<5&&Math.abs(z-60)<7)||((x-picnicZone.x)/picnicZone.rx)**2+((z-picnicZone.z)/picnicZone.rz)**2<1;}
 export const landmarkColliders=[{x:companionHill.x,z:companionHill.z,r:1.36,name:'동행 조각상'},{...fountainSite,name:'분수'},...picnicTables.map(([x,z])=>({x,z,r:1.7,name:'피크닉 테이블'}))];
 // The twelve companions. Each has a rigged model in dist/models/<id>.glb (see rigged-pet.js);
 // the colours draw the choice icon and the simple stand-in shown while a model loads.

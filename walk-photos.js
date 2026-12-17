@@ -35,6 +35,7 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
   // Inspect only nearby groups and restore their previous visibility on exit.
   const scenery = scene.children.filter(object => object.isGroup && object !== person.group && object !== getPet().group);
   let shot = null, dragX = null;
+  const lookUp = v();
   const busy = value => {
     buttons.forEach(button => { button.disabled = value; });
     el('see-photos').disabled = value;
@@ -67,12 +68,11 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
       orbit: 0, pose: null, started: 0, pending: false, saving: false,
       personYaw: person.group.rotation.y, petYaw: pet.group.rotation.y, petPosition: pet.group.position.clone()
     };
-    shot.props = scenery.filter(object => object.visible && (!seat || object.userData.bench !== seat.bench) && object.position.distanceTo(origin) < 16);
+    // A seat keeps its own furniture in the picture: the bench, or the garden's table and pergola.
+    shot.props = scenery.filter(object => object.visible && (!seat || object.userData.bench !== seat.bench && !(seat.bench.garden && object.userData.seatScenery && !(object.userData.gardenTable && Math.abs(object.position.z - seat.bench.z) > 3))) && object.position.distanceTo(origin) < 16);
     clearInput();
     busy(false);
     el('photo-status').textContent = '포즈를 고르면 사진을 찍어요.';
-    el('return-label').textContent = seat ? '벤치로' : '산책으로';
-    if (seat && !seat.sharedBench) el('return-label').textContent = '쉬던 곳으로';
     studio.showModal();
   };
   studio.addEventListener('close', () => {
@@ -81,6 +81,7 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
     person.group.rotation.y = shot.personYaw;
     person.root.rotation.x = 0;
     person.head.rotation.y = 0;
+    person.head.rotation.x = 0;
     person.root.rotation.z = 0;
     person.root.position.y = 0;
     const pet = getPet();
@@ -153,6 +154,11 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
     const cat = state.pet === 'cat';
     person.group.rotation.y = seat ? seat.personYaw : angle + turn * Math.PI * .48 + hug * (cat ? .33 : .55);
     person.head.rotation.y = seat?.sharedBench ? turn * .85 + hug * .15 : 0;
+    // On a seat of their own (a stump, the garden table, a cafe chair) the two turn to each other where they sit.
+    const apart = seat && !seat.sharedBench ? turn : 0;
+    const toPet = Math.atan2(shot.position.x - origin.x, shot.position.z - origin.z);
+    if (apart) person.head.rotation.y = apart * THREE.MathUtils.clamp(Math.atan2(Math.sin(toPet - seat.personYaw), Math.cos(toPet - seat.personYaw)), -.95, .95);
+    person.head.rotation.x = apart * .2;
     const leanForward = turn * .16 + hug * (cat ? .08 : .12), leanSide = -hug * (pet.style.short ? (seat ? .18 : .11) : .045);
     // Seated, the skinned walker leans from the chest: tilting the whole body would push the thighs through the seat.
     const chestOnly = Boolean(seat && person.rigged);
@@ -172,17 +178,22 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
       pet.group.position.lerp(shot.hugSpot.position, hug);
       if (!seat) pet.group.position.y = terrainHeight(pet.group.position.x, pet.group.position.z);
     }
-    pet.group.rotation.y = seat && !seat.sharedBench ? seat.petYaw : angle - turn * Math.PI * .5;
+    pet.group.rotation.y = angle - turn * Math.PI * .5;
+    if (seat && !seat.sharedBench) {
+      const facing = toPet + Math.PI, swing = Math.atan2(Math.sin(facing - seat.petYaw), Math.cos(facing - seat.petYaw));
+      pet.group.rotation.y = seat.petYaw + swing * apart * .8;
+    }
     pet.root.position.y = 0;
     pet.root.rotation.x = -.08;
     pet.tail.rotation.z = Math.sin(now * .005) * .15;
-    pet.head.rotation.set(-turn * .2, 0, 0);
+    pet.head.rotation.set(-turn * (apart ? .38 : .2), 0, 0);
     pet.head.position.set(0, 1, .5);
     pet.nibble.visible = false;
     pet.body.scale.y = .45;
     pet.body.scale.z = .55;
     pet.legs.forEach((leg, i) => { leg.rotation.x = i % 2 ? 0 : -1.15; });
-    if (pet.rigged) pet.animate(dt, { seated: true, stride: 0, speed: 0 });
+    if (pet.rigged) pet.animate(dt, { seated: true, stride: 0, speed: 0,
+      reach: apart ? lookUp.set(origin.x, origin.y + 1.5, origin.z) : null, reachBlend: apart * .5 });
     const wrists = {};
     person.face?.(hug && progress === 1 ? 'laugh' : 'happy');
     const wave = person.metrics.wave;
@@ -205,7 +216,17 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
     const aspect = innerWidth / innerHeight;
     const width = seat ? Math.max(4.8, origin.distanceTo(pet.group.position) + 2) : 3.8 - .9 * hug;
     const height = Math.max(4.9 - hug, width / aspect);
-    const distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    let distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(37 / 2)));
+    camera.fov = 37;
+    // A stump faces the stage: on a tall screen the camera would back through the stage wall, so it stops short and widens instead.
+    // The garden seat is the same under its pergola: from further back the roof and lights hang across the faces.
+    if (seat) {
+      const room = Math.min(seat.maxDistance || Infinity, seat.backdropZ && direction.z > .05 ? (seat.backdropZ - center.z) / direction.z : Infinity);
+      if (room < distance) {
+        distance = room;
+        camera.fov = Math.min(64, THREE.MathUtils.radToDeg(2 * Math.atan(height / (2 * distance))));
+      }
+    }
     camera.position.copy(center).addScaledVector(direction, distance);
     camera.lookAt(center);
     camera.aspect = aspect;

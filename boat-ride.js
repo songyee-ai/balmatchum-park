@@ -53,7 +53,7 @@ export function setupBoatRide({boat,surface,arch,bridgeLamps,person,getPet,getCo
   const hint=dialog.querySelector('.boat-hint'),modeButtons=[...dialog.querySelectorAll('.boat-mode button')],viewButton=dialog.querySelector('.boat-view');
   const stick=dialog.querySelector('.boat-stick'),knob=stick.firstElementChild;
   const map=dialog.querySelector('canvas'),mapCtx=map.getContext('2d');
-  dialog.querySelector('.boat-return').innerHTML=icons.back+'내리기';
+  dialog.querySelector('.boat-return').innerHTML=icons.back+'다시 걷기';
   viewButton.innerHTML=icons.view+'고정';
   for(const b of modeButtons)b.innerHTML=icons[b.dataset.mode]+b.textContent;
   const view=new THREE.OrthographicCamera(-4,4,3,-3,.1,60);

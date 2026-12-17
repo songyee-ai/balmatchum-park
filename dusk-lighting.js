@@ -20,10 +20,14 @@ export function createDuskLighting(scene,heightAt,{reducedMotion=false}={}){
     const material=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ffd79e',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
     const mesh=new THREE.Mesh(poolGeometry,material);mesh.rotation.x=-Math.PI/2;mesh.position.y=.065;mesh.scale.set(size,size,1);parent.add(mesh);pools.push({material,strength});
   }
-  function addLantern(root){
+  function addBulb(parent,position){
+    const effect=new THREE.Group();parent.add(effect);effect.position.copy(position);
+    effect.visible=false;effects.push(effect);halo(effect,0,1.12,.48);
+  }
+  function addLantern(root,height=2.48){
     const effect=new THREE.Group();root.add(effect);effect.visible=false;effects.push(effect);
-    halo(effect,2.48,1.65,.34);pool(effect,6.4,.17);
-    sources.push({root,offset:2.28,strength:8});
+    halo(effect,height,1.65,.34);pool(effect,6.4,.17);
+    sources.push({root,offset:height-.2,strength:8});
   }
   function registerTree(root){trees.push(root);}
   function decorateTrees(trailSamples){
@@ -55,5 +59,5 @@ export function createDuskLighting(scene,heightAt,{reducedMotion=false}={}){
       if(source){light.position.copy(source.root.position);light.position.y=heightAt(light.position.x,light.position.z)+source.offset;}
     });
   }
-  return {lanternMaterial,registerTree,decorateTrees,addLantern,update};
+  return {lanternMaterial,registerTree,decorateTrees,addLantern,addBulb,update};
 }

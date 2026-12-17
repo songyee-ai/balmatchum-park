@@ -193,7 +193,10 @@
 .big-map-place:hover{background:#fff;filter:none}
 .big-map-place:focus-visible{z-index:1;outline-offset:2px}
 .big-map-place.visited{border-style:solid;border-color:#8fa678;background:#e5edd8;color:#3f5a30;font-weight:600}
-.big-map-place[data-kind=facility]{border:1.5px solid #c6ae86;background:#fbf4e3;color:#634f30;font-weight:600}
+/* Yellow: somewhere with something to do (boat, stage, garden seats, cafe, playground). */
+.big-map-place[data-play]{border:1.5px solid #c6ae86;background:#fbf4e3;color:#634f30;font-weight:600}
+.big-map-place[data-play][data-kind=place]:not(.visited){border-style:dashed}
+.big-map-place[data-kind=spot]{border-style:solid;border-color:#c9d1bd}
 .big-map-place[data-kind=mat]{min-height:24px;padding:2px 8px;border:1px solid #d6c9b2;background:#fdfaf1e6;color:#6a5f4d;font-size:11px}
 .big-map-place[data-anchor=up]{transform:translate(-50%,-100%)}
 .big-map-place[data-anchor=down]{transform:translate(-50%,0)}
@@ -211,6 +214,7 @@
 /* Small copies of the place labels: dashed for places still to find, solid green with a tick for found ones. */
 .legend-swatch{display:inline-grid;place-items:center;width:26px;height:16px;border:1.5px dashed #a9b49a;border-radius:8px;background:#fafbf3;font-size:10px;font-style:normal;line-height:1}
 .legend-found .legend-swatch{border-style:solid;border-color:#8fa678;background:#e5edd8;color:#3f5a30}
+.legend-play .legend-swatch{border-style:solid;border-color:#c6ae86;background:#fbf4e3}
 @media(max-width:760px){
   #big-map{padding:18px 16px 14px;max-height:calc(100dvh - 16px)}
   .big-map-head h2{font-size:20px}
@@ -379,3 +383,125 @@ a.primary[hidden]{display:none}
 .pointer-input :is(button,a):focus-visible{outline:none!important}
 /* The large map opens only during a walk. */
 #app:not(.started) #open-big-map{display:none}
+/* Short landscape screens must match the aspect ratio used by the camera. */
+@media(max-height:479px){
+  #app.started{min-height:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .event-scene{padding:8px;overflow:auto}
+  .event-scene-panel{width:min(88vw,calc((100dvh - 144px)*16/9));gap:6px}
+  .event-scene-caption{font-size:12px;line-height:1.35;padding:8px 12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .started .topbar{padding:8px 16px}
+  .started .brand small,.started .keyboard-help,.started .bottom-note,
+  .started .walk-panel :is(h1,.intro,.eyebrow,.visit-list),.started .map-foot{display:none}
+  .started .walk-panel{top:62px;left:16px;width:180px;display:flex;flex-direction:column;gap:5px}
+  .started .walk-panel .companion{padding:6px 8px;gap:6px;margin:0}
+  .started #companion-emoji{width:34px;height:34px}
+  .started .walk-panel .walk-stats{padding:6px 10px;margin:0;gap:8px}
+  .started .walk-panel .place-pill{margin:0;align-self:start;padding:6px 10px}
+  .started .map-card{width:120px;top:62px;right:16px;bottom:auto;height:auto;padding:8px}
+  .started .map-card canvas{height:74px!important}
+  .started #open-big-map{font-size:10px;padding:4px;margin-top:4px}
+  .started .walk-controls{bottom:10px;left:50%;transform:translateX(-50%);padding:4px}
+  .started .walk-controls>button{min-width:56px;height:48px;padding:3px 6px;font-size:10px}
+  .started .toast{bottom:78px}
+  .started .vignette{background:none}
+  .started.bench-mode .walk-panel{display:none}
+  .started .rest-status{bottom:76px;max-width:46%;padding:6px 10px}
+  .started #cafe-sip{bottom:76px;left:auto;right:12px;transform:none}
+  .started.cafe-mode .toast{top:64px;bottom:auto}
+}
+
+.plaza-rest .rest-status{bottom:auto;top:20px;pointer-events:none;padding:9px 16px}
+.plaza-rest .rest-status strong{margin:3px 0}
+.plaza-rest .walk-panel{display:none}
+@media(max-width:900px){.plaza-rest .rest-status{top:84px;width:max-content;max-width:90vw}}
+
+#stage-choice{border:1px solid white;background:#fafbf1;color:#405637;text-align:center;border-radius:24px;padding:28px;max-width:90vw}
+#stage-choice::backdrop{background:#303f284f}
+#stage-choice h2{font-size:22px;margin:6px 0}
+#stage-choice p{font-size:13px;margin:12px 0 20px}
+#stage-choice button{display:block;border:none;border-radius:26px;background:#54734b;color:white;width:100%;padding:13px;margin-top:7px}
+#stage-choice button:last-child{background:transparent;color:#526d4a}
+.plaza-rest .toast.show{bottom:115px}
+
+#app.plaza-rest .toast.show{bottom:112px}
+
+/* Notices keep one place each (2026-12-17). These rules come last and carry #app, so they replace the per-mode offsets above.
+   Rest box: top centre during every rest. Toast: just above whatever sits on the bottom line. */
+#app .rest-status{top:20px;bottom:auto;pointer-events:none;padding:9px 16px;width:max-content;max-width:min(460px,calc(100% - 560px))}
+#app .rest-status strong{margin:3px 0}
+#app #cafe-sip{bottom:150px}
+#app .toast,#app .toast.show{bottom:155px}
+#app.cafe-mode .toast{bottom:206px}
+#app.play-ready .toast{bottom:221px}
+#app.playing .toast{bottom:251px}
+@media(min-width:980px) and (max-width:1100px){#app.play-ready .toast,#app.playing .toast{bottom:155px}}
+@media(max-width:900px){
+  #app .rest-status{top:84px;max-width:calc(100% - 24px)}
+  /* The box takes the place of the companion card and the map while it shows. */
+  #app:has(#rest-status:not([hidden])) :is(.walk-panel,.map-card){display:none}
+}
+@media(max-width:760px){
+  #app #cafe-sip{bottom:108px}
+  /* The second start step is tall enough to reach the small map on a phone. */
+  #app:not(.started):has(#welcome:not(.selection-step-one)) .map-card{display:none}
+  /* Above the joystick while walking; down by the tools once the joystick is put away. */
+  #app .toast,#app .toast.show,#app.play-ready .toast{bottom:232px}
+  #app.bench-mode .toast{bottom:105px}
+  #app.cafe-mode .toast{bottom:162px}
+  #app.playing .toast{bottom:205px}
+}
+/* On the narrowest phones the centred play button would touch the joystick. */
+@media(max-width:400px){
+  #app.play-ready #playground-controls{left:calc(50% + 14px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #app .rest-status{top:10px;min-width:0;max-width:40%;padding:7px 14px}
+  #app .rest-status :is(small,span){display:none}
+  #app .rest-status strong{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #app .toast,#app .toast.show,#app[class] .toast{top:auto;bottom:78px}
+  #app #cafe-sip{bottom:76px}  /* The play box sits right above the tools as one row, leaving the lawn free to tap. */
+  #app #playground-controls{bottom:76px;padding:6px 10px}
+  #app #playground-controls:not([hidden]){display:flex;align-items:center;gap:10px}
+  #app #playground-controls p{margin:0}
+  #app:is(.play-ready,.playing) .toast{bottom:142px}
+  /* The volume slider drops down where the small map sits, so the map steps aside. */
+  #app.started.volume-open .map-card{top:62px;right:64px}
+  /* Before the walk: the page must not grow past the screen, and the start card gets the whole height. */
+  #app:not(.started){min-height:0}
+  #app:not(.started) :is(.map-card,.bottom-note,.brand small),#app:not(.started) .welcome :is(.eyebrow,.intro,.welcome-foot){display:none}
+  #app:not(.started) .welcome{top:70px;width:340px;max-height:calc(100dvh - 84px)}
+  #app:not(.started) .welcome h1{font-size:24px;margin:0 0 8px}
+  #app:not(.started) .welcome h1 br{display:none}
+}
+/* Narrow tablets: the panel keeps clear of the walker in the middle of the screen. */
+@media(min-width:761px) and (max-width:900px){
+  #app .walk-panel{width:240px}
+  #app .walk-panel h1{font-size:22px;margin:8px 0}
+  #app .walk-panel :is(.eyebrow,.intro){display:none}
+}
+/* Touch screens wider than a phone (a phone held sideways, a tablet) have no arrow keys, so they get the joystick too. */
+@media(pointer:coarse) and (min-width:761px){
+  #joystick:not([hidden]){display:block}
+  .bench-mode #joystick{display:none}
+  .playing #joystick{visibility:hidden}
+  .keyboard-help{display:none!important}
+}
+/* On tablets the tools start at the left edge, so the joystick sits above them. */
+@media(pointer:coarse) and (min-width:761px) and (max-width:1100px){
+  #joystick{bottom:150px}
+}
+/* A short tablet has no room for both the discovery note and the joystick under the panel. */
+@media(pointer:coarse) and (min-width:761px) and (max-height:900px){
+  .walk-panel .visit-list{display:none}
+}
+@media(pointer:coarse) and (min-width:1101px){
+  #joystick{bottom:84px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  #app #joystick{left:16px;bottom:12px;width:88px;height:88px}
+  #app #joystick>div{left:23px;top:23px}
+}
