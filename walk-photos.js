@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { benchPoint, terrainHeight } from './park-data.js?v=20261215-hills';
+import { benchPoint, terrainHeight } from './park-data.js?v=20261223-garden';
 import { saveCanvasPhoto, setupPhotoAlbum } from './photo-album.js';
 
 const el = id => document.getElementById(id);
@@ -210,11 +210,12 @@ export function setupWalkPhotos({ renderer, scene, person, getPet, state, getYaw
     const center = origin.clone().lerp(pet.group.position, .5);
     center.y += 1.23 - .22 * hug;
     if (seat) center.y = origin.y + 1.20;
+    if(seat?.bench.sculpture)center.set(seat.bench.x,seat.bench.y+1.35,seat.bench.z);
     // View taller companions from the person's side so both faces remain visible.
     const orbit = !pet.style.short && hug ? THREE.MathUtils.lerp(shot.orbit, shot.orbit * .60 - .19, hug) : shot.orbit;
     const yaw = angle + orbit, direction = v(Math.sin(yaw), .22, Math.cos(yaw)).normalize();
     const aspect = innerWidth / innerHeight;
-    const width = seat ? Math.max(4.8, origin.distanceTo(pet.group.position) + 2) : 3.8 - .9 * hug;
+    const width = seat?.bench.sculpture ? 7.9 : seat ? Math.max(4.8, origin.distanceTo(pet.group.position) + 2) : 3.8 - .9 * hug;
     const height = Math.max(4.9 - hug, width / aspect);
     let distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(37 / 2)));
     camera.fov = 37;

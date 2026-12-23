@@ -5,22 +5,24 @@ import {createParkLife,lakeReflections} from './park-life.js';
 import {createDuckFamily} from './duck-family.js?v=20261216-life';
 import {createNatureSound} from './nature-sound.js?v=20261203-calm2';
 import * as THREE from './vendor/three.module.min.js';
-import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=20261216-face5';
+import {buildSculptureGarden} from './sculpture-garden.js?v=20261223-garden';
+import {riggedPets,riggedPetReady,loadRiggedPet,createRiggedPet} from './rigged-pet.js?v=sculpture1';
 import {buildLake} from './lake-scene.js?v=20261215-moon';
 import {buildPlaza,createShow} from './south-plaza.js?v=20261217-plaza2';
-import {southPath,stumps,gardenSeats,plazaSeat,boatFits,duckLoop,sunsetHill,companionHill,playgroundHill,pergolaSite,gazeboSite,fountainSite,birchGrove,trailCurve,shore,island,bridge,lakeCourse,bridgeCoords,bridgePoint,bridgeDeck,bridgeApproach,inLake,fieldWorld,borderTrees,boundary,woodlandEdge,trails,junctions,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261217-plaza1';
-import {findParkPath as findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail,clearLine,nearestValid,slideStep} from './navigation.js?v=20261216-clear1';
+import {createSunsetHill,watchingSunset} from './sunset-hill.js?v=20261218-2';
+import {southPath,stumps,gardenSeats,plazaSeat,boatFits,duckLoop,sunsetHill,companionHill,landscapeHill,landscapeTrails,sculptures,sculptureBench,playgroundHill,gazeboSite,fountainSite,birchGrove,trailCurve,shore,island,bridge,lakeCourse,bridgeCoords,bridgePoint,bridgeDeck,bridgeApproach,inLake,fieldWorld,borderTrees,boundary,woodlandEdge,trails,junctions,inWater,terrainHeight,benchConfigurations,landscapeAreaReserved,woodenDecks,picnicMats,picnicTables,picnicZone,playgroundSite,playgroundApproach,playgroundPlaza,playgroundEntranceClear,playgroundEntranceClearance,hidesPlayground,playgroundBooth,playgroundSigns,playgroundViewCovered,playgroundWater,playgroundBenches,insidePlayground,playgroundBlocked,reservedForPicnic,petStyles,getPetStyle,insidePark,benchPoint,portraitTreeVisible} from './park-data.js?v=20261223-garden';
+import {findParkPath as findPath,findPicnicRoute,nearestReachableBench,trailGraph,nextTrail,clearLine,nearestValid,slideStep} from './navigation.js?v=20261223-garden';
 import {solveArm,legSwing,armSwing} from './arm-pose.js?v=20261216-gait1';
 import {loadWalker,dressWalker} from './rigged-walker.js?v=20261216-hair1';
 import {createDuskLighting} from './dusk-lighting.js?v=20261217-plaza1';
 import {createTreeFade} from './tree-fade.js?v=20261212-signs4';
-import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeTables,cafeTreeSites,menuBoard,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261202-sound1';
-import {createForestCafe} from './forest-cafe.js?v=20261202-sound1';
+import {cafeGoal,cafeKey,readCafeProgress,cafeUnlocked,cafeBuilding,cafePoint,cafeLocal,cafeTables,cafeTreeSites,menuBoard,cafeMenuAt,snackBasket,snackSpot,inCafeBuilding,cafeFurnitureBlocked,reservedForCafe,petDrinkBlend} from './cafe-progress.js?v=20261218-open1';
+import {createForestCafe} from './forest-cafe.js?v=20261218-open1';
 import {setupPicnic} from './picnic.js?v=20261217-unify1';
-import {setupWalkPhotos} from './walk-photos.js?v=20261217-unify1';
-import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261215-hills';
-import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261215-hills';
-import {createEventScene,discoverySceneId} from './event-scene.js?v=20261215-still1';
+import {setupWalkPhotos} from './walk-photos.js?v=20261223-garden';
+import {createPlayground,visitorBallSpot,visitorWandSpot,visitorRules} from './playground.js?v=20261223-garden';
+import {buildPlaygroundGrounds} from './playground-grounds.js?v=20261223-garden';
+import {createEventScene,discoverySceneId} from './event-scene.js?v=20261218-stage';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -123,7 +125,7 @@ for(const site of [sunsetHill,companionHill]){
   geo.rotateX(-Math.PI/2);geo.translate(site.x,0,site.z);
   const v=geo.attributes.position;
   for(let i=0;i<v.count;i++)v.setY(i,terrainHeight(v.getX(i),v.getZ(i))-.005);
-  geo.computeVertexNormals();mesh(geo,groundMaterial(geo,site===sunsetHill?'#d4c995':'#b5c895','grass','z',.009),null,null,scene,false);
+  geo.computeVertexNormals();mesh(geo,groundMaterial(geo,site===sunsetHill?'#c2ca83':'#b5c895','grass','z',.009),null,null,scene,false);
 }
 const meadow=disk('#c7d3ae', 2, 0, 30, 27, .005);
 const meadowUV=meadow.geometry.attributes.uv;
@@ -198,10 +200,20 @@ const roadBands=[...trailCurves,...extraPaths,playgroundPath].map((c,i)=>{
   const width=trails[i]?trailWidth(trails[i]):extraWidths[i-trails.length]??1.65;
   return {points,r:width/2,minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
 });
-const landscapeTrailSamples=roadBands.map(b=>b.points);
+// Plants keep their places from before the statue hill moved: they are scattered around its first site and trails,
+// and anything that would now stand on the hill or its new trails is left out without changing a random draw.
+const landscapeTrailSamples=roadBands.map((b,i)=>{
+  const first=landscapeTrails[trails[i]?.id];
+  if(!first)return b.points;
+  const c=trailCurve(first);return c.getSpacedPoints(Math.ceil(c.getLength()*5));
+});
+const movedTrailBands=roadBands.filter((b,i)=>landscapeTrails[trails[i]?.id]);
+function hillMoved(x,z,clearance=2.5){
+  return Math.hypot(x-companionHill.x,z-companionHill.z)<companionHill.r+1.5||movedTrailBands.some(b=>b.points.some(p=>Math.hypot(x-p.x,z-p.z)<clearance));
+}
 function nearTrail(x,z,clearance=2.4){return landscapeTrailSamples.some(points=>points.some(p=>Math.hypot(x-p.x,z-p.z)<clearance));}
 function reservedForExistingLandscape(x,z,clearance=4){
-  return [sunsetHill,companionHill,fountainSite].some(h=>Math.hypot(x-h.x,z-h.z)<h.r+1.5)||reservedForCafe(x,z)||reservedForPicnic(x,z)||(x>-58&&x<-31&&z>-10&&z<14)||landscapeAreaReserved(x,z,clearance)||
+  return [sunsetHill,landscapeHill,fountainSite].some(h=>Math.hypot(x-h.x,z-h.z)<h.r+1.5)||reservedForCafe(x,z)||reservedForPicnic(x,z)||(x>-58&&x<-31&&z>-10&&z<14)||landscapeAreaReserved(x,z,clearance)||
     inLake(x,z)||bridgeDeck(x,z,-2)||Math.hypot(x+32,z+23)<5.4||
     shore.some(p=>Math.hypot(x-p.x,z-p.z)<2.75)||picnicMats.some(([a,b])=>Math.hypot(a-x,b-z)<4.3);
 }
@@ -235,7 +247,7 @@ function tree(x, z, size = 1, variant = 0, explicitPlanting=false) {
   const spot=variant===2&&gateBlossomGrove(x,z)?null:movePlaygroundPlant(x,z);
   if(!spot){random();random();return;}
   [x,z]=besideRoad(...spot,.35*size);
-  if(!explicitPlanting&&(reservedForExistingLandscape(x,z)||nearTrail(x,z,2.5)||
+  if(!explicitPlanting&&(reservedForExistingLandscape(x,z)||nearTrail(x,z,2.5)||hillMoved(x,z)||
     obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<2.6))){random();random();return;}
   const g = new THREE.Group(); g.position.set(x, terrainHeight(x,z), z); g.rotation.y = random()*6.28; g.scale.setScalar(size); scene.add(g);
   portraitOccluders.push(g);
@@ -265,7 +277,7 @@ function bush(x,z,s=1,color='#9aad7a') {
   const spot=movePlaygroundPlant(x,z);
   if(!spot)return new THREE.Group();
   [x,z]=spot;
-  if(onRoad(x,z,1.5*s)||reservedForCafe(x,z))return new THREE.Group();
+  if(onRoad(x,z,1.5*s)||reservedForCafe(x,z)||hillMoved(x,z,2))return new THREE.Group();
   plantFootprints.push({x,z,r:1.5*s});
   const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);portraitOccluders.push(g);
   ball(color,[0,.55*s,0],[1.05*s,.75*s,.85*s],g);
@@ -321,8 +333,16 @@ for(const x of [lakeJetty.x-lakeJetty.hx,lakeJetty.x+lakeJetty.hx])for(const z o
 function bench(x,z,rotation=0,name='작은 벤치',backless=false) {
   const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);g.rotation.y=rotation;scene.add(g);
   for(let i=0;i<5;i++)box('#b59976',[0,.85,-.5+i*.25],[4.5,.13,.21],g);
-  if(!backless)for(let i=0;i<3;i++)box('#b59976',[0,1.32+i*.25,-.65],[4.5,.2,.12],g);
-  [-1.75,1.75].forEach(x=>{box('#67715e',[x,.42,0],[.12,.85,1.15],g);if(!backless)box('#67715e',[x,1.1,-.62],[.12,1.6,.12],g);});
+  const lowBack=x===sunsetHill.x&&z===sunsetHill.z;
+  if(lowBack)box('#bb8650',[0,1.15,-.6],[4.5,.32,.14],g);
+  else if(!backless)for(let i=0;i<3;i++)box('#b59976',[0,1.32+i*.25,-.65],[4.5,.2,.12],g);
+  for(const x of [-1.75,1.75]){
+    if(lowBack)box('#976339',[x,.66,-.12],[.22,1.32,1.05],g);
+    else{
+      box('#67715e',[x,.42,0],[.12,.85,1.15],g);
+      if(!backless)box('#67715e',[x,1.1,-.62],[.12,1.6,.12],g);
+    }
+  }
   const b={id:`bench-${benches.length}`,x,z,y:terrainHeight(x,z),rotation,name,backless};benches.push(b);
   g.userData.bench=b;
   obstacles.push({x,z,bench:b});
@@ -360,10 +380,8 @@ for(const [x,z,c,name] of picnicMats){
   cylinder('#b39575',[-.5,.3,-.3],[.25,.5,.25],folded);
   picnicSpots.push({x,z,color:c,name,folded});
 }
-const pergola=place(pergolaSite.x,pergolaSite.z);pergola.rotation.y=pergolaSite.rotation;
-[-3,3].forEach(x=>[-1.7,1.7].forEach(z=>box('#b9a37f',[x,2,z],[.18,4,.18],pergola)));
-for(let i=0;i<9;i++)box('#c9b594',[-3.2+i*.8,4.1,0],[.18,.16,4.2],pergola);
-for(let i=0;i<10;i++)ball('#aabb89',[-3+i*.65,4.27,-1.8],[.5,.25,.45],pergola);
+const sunsetBench=benches.find(b=>b.x===sunsetHill.x&&b.z===sunsetHill.z);
+obstacles.push({...benchPoint(sunsetBench,3.52,0),r:.61,name:'등나무'});
 // Small stepping-stone nooks and flowering shrubs distinguish the side paths.
 for(let i=0;i<20;i++){const x=-29+rand(-6,6),z=20+rand(-5,5);if(nearTrail(x,z,1.9)||reservedForExistingLandscape(x,z,3.5))continue;const shrub=bush(x,z,.45,i%2?'#b6bc98':'#b8c99b');ball(i%3?'#dfc6cf':'#eee3bf',[0,.65,0],[.28,.22,.28],shrub);}
 
@@ -387,14 +405,8 @@ flowerMeshes.forEach((m,i)=>{m.count=flowerCounts[i];});
 
 // Places to linger fill the connected circuits, with sightlines kept clear.
 function place(x,z){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);return g;}
-const statue=place(companionHill.x,companionHill.z);
-box('#c7c5b1',[0,.3,0],[2,.6,1.8],statue);cylinder('#d8d4c0',[0,.78,0],[.72,.4,.72],statue);
-const bronze='#a5afa0';
-ball(bronze,[-.34,1.5,0],[.35,.58,.37],statue);ball(bronze,[-.34,2.12,.12],[.3,.3,.29],statue);
-[-1,1].forEach(s=>ball(bronze,[-.34+s*.28,2.05,.06],[.09,.2,.14],statue));
-ball(bronze,[.4,1.4,0],[.27,.43,.28],statue);ball(bronze,[.4,1.92,.12],[.26,.24,.25],statue);
-[-1,1].forEach(s=>mesh(new THREE.ConeGeometry(.11,.26,4),mat(bronze),[.4+s*.17,2.15,.1],[1,1,1],statue));
-obstacles.push({x:companionHill.x,z:companionHill.z,r:1.36});
+benches.push(sculptureBench);
+obstacles.push(...sculptures,{x:sculptureBench.x,z:sculptureBench.z,bench:sculptureBench});
 const gazebo=place(gazeboSite.x,gazeboSite.z);gazebo.rotation.y=gazeboSite.rotation;cylinder('#d9c9aa',[0,.12,0],[3.5,.24,3.5],gazebo);
 for(let i=0;i<6;i++){const a=i/6*6.28;cylinder('#b29b79',[Math.sin(a)*2.9,1.9,Math.cos(a)*2.9],[.1,3.6,.1],gazebo);}
 mesh(new THREE.ConeGeometry(4,1.6,6),mat('#91a184'),[0,4.35,0],[1,1,1],gazebo);
@@ -431,8 +443,8 @@ const extraStems=new THREE.InstancedMesh(cylinderGeo,mat('#96ab7a'),450);scene.a
 let extraCount=0;
 for(let i=0;i<650;i++){
   const x=rand(-43,45),z=rand(-43,42);if(!insidePark(x,z,woodlandEdge)||inWater(x,z)||nearTrail(x,z,2)||reservedForExistingLandscape(x,z,2.8))continue;
-  if(extraCount>=450)break;plantFootprints.push({x,z,r:.16});dummy.position.set(x,.3+terrainHeight(x,z),z);dummy.scale.set(.13,.15,.13);dummy.updateMatrix();extraFlowers.setMatrixAt(extraCount,dummy.matrix);
-  dummy.position.y=.15+terrainHeight(x,z);dummy.scale.set(.025,.3,.025);dummy.updateMatrix();extraStems.setMatrixAt(extraCount++,dummy.matrix);
+  if(extraCount>=450)break;const kept=hillMoved(x,z,2)?0:1;if(kept)plantFootprints.push({x,z,r:.16});dummy.position.set(x,.3+terrainHeight(x,z),z);dummy.scale.set(.13,.15,.13).multiplyScalar(kept);dummy.updateMatrix();extraFlowers.setMatrixAt(extraCount,dummy.matrix);
+  dummy.position.y=.15+terrainHeight(x,z);dummy.scale.set(.025,.3,.025).multiplyScalar(kept);dummy.updateMatrix();extraStems.setMatrixAt(extraCount++,dummy.matrix);
 }extraFlowers.count=extraStems.count=extraCount;
 // Patches of grass and small flowers outside the path.
 const tuftMesh=new THREE.InstancedMesh(new THREE.ConeGeometry(.085,.36,4),mat('#a0b580'),420);scene.add(tuftMesh);
@@ -441,8 +453,9 @@ for(let i=0;i<420;i++) {
   dummy.position.set(x,.14,z);
   const valid=!inWater(x,z)&&!nearTrail(x,z,1.95)&&!reservedForExistingLandscape(x,z,2.5);
   dummy.position.y=.14+terrainHeight(x,z);
-  if(valid)plantFootprints.push({x,z,r:.15});
-  dummy.scale.setScalar(valid?rand(.65,1.7):0);dummy.rotation.y=rand(0,6);dummy.updateMatrix();tuftMesh.setMatrixAt(i,dummy.matrix);
+  const kept=valid&&!hillMoved(x,z,1.95);
+  if(kept)plantFootprints.push({x,z,r:.15});
+  dummy.scale.setScalar(valid?rand(.65,1.7):0);if(!kept)dummy.scale.setScalar(0);dummy.rotation.y=rand(0,6);dummy.updateMatrix();tuftMesh.setMatrixAt(i,dummy.matrix);
 }
 const parkLamps=[];
 function lamp(x,z) {
@@ -515,6 +528,8 @@ for(const stone of stoneCandidates){
 }
 const show=createShow(stageMics);
 const worldLabels=[];
+const garden=buildSculptureGarden({scene,place,box,ball,cylinder,onRoad,reducedMotion});
+const hillView=createSunsetHill({scene,bench:sunsetBench,benchPoint,terrainHeight,onRoad,reducedMotion});
 const treeFade=createTreeFade({THREE,trees:fadeTrees,camera,reducedMotion});
 const treeFadeTargets=[new THREE.Vector3(),new THREE.Vector3()];
 function textSprite(text,x,y,z,scale=1,background='#faf7eafa',color='#69795a') {
@@ -525,7 +540,7 @@ function textSprite(text,x,y,z,scale=1,background='#faf7eafa',color='#69795a') {
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.scale.set(c.width/c.height*scale,scale,1);scene.add(s);worldLabels.push(s);return s;
 }
-const forestCafe=createForestCafe({scene,box,ball,cylinder,mat});
+const forestCafe=createForestCafe({scene,box,ball,cylinder,mat,duskLighting,reducedMotion});
 const playground=createPlayground({scene,box,ball,cylinder,reducedMotion});
 const grounds=buildPlaygroundGrounds({scene,box,ball,cylinder,mat});
 const playgroundEntry={x:playgroundSite.entryX,z:playgroundSite.entryZ};
@@ -552,11 +567,11 @@ forestCafe.setSnacks(cafeSnacks);
 textSprite('숲속 카페',cafeBuilding.x,4.1,cafeBuilding.z,.95);
 textSprite('연꽃 연못',-8,2.0,-5,.9);textSprite('바람 꽃밭',10,1.8,-4,.9);textSprite('햇살 쉼터',11,2.6,10,.9);
 textSprite('발맞춤 공원',0,2.8,26,.8,'#e9e5d4','#6a7659');
-textSprite('자작나무 숲길',birchGrove.x,2.3,birchGrove.z,1.1);textSprite('소풍 무대',8,6.55,52.45,1.1);textSprite('피크닉 정원',32,5.5,60,1.1);textSprite('노을 언덕',sunsetHill.x,sunsetHill.height+5.4,sunsetHill.z,1.1);textSprite('들꽃 오솔길',-31,2,21,1.1);
+textSprite('자작나무 숲길',birchGrove.x,2.3,birchGrove.z,1.1);textSprite('소풍 무대',8,6.55,52.45,1.1);textSprite('피크닉 정원',32,5.5,60,1.1);textSprite('노을 언덕',sunsetHill.x,sunsetHill.height+7.45,sunsetHill.z,1.1);textSprite('들꽃 오솔길',-31,2,21,1.1);
 textSprite('오리배 호수',2,2.6,-34,1.25);
 const bridgeLabel=textSprite('구름다리',26.5,7.4,-30.5,1);
 textSprite('숲섬',16,3.2,-46,1);
-textSprite('동행의 언덕',companionHill.x,companionHill.height+3.8,companionHill.z,1.1);textSprite('숲정자',-32,5.6,-23,1);textSprite('물빛 분수',fountainSite.x,4.3,fountainSite.z,1);
+textSprite('조각정원',sculptureBench.x,sculptureBench.y+4.5,sculptureBench.z,1.1);textSprite('숲정자',-32,5.6,-23,1);textSprite('물빛 분수',fountainSite.x,4.3,fountainSite.z,1);
 
 function makeHuman() {
   const g=new THREE.Group();scene.add(g);
@@ -814,6 +829,7 @@ function startAutoWalk(){
 }
 function setAuto(value){state.auto=value;$('auto').setAttribute('aria-pressed',String(value));$('auto').querySelector('span').textContent=value?'산책 멈추기':'자동 산책';}
 function setRest(value){
+  garden.finish();
   endPetDiscovery();
   endPlayground();
   stopGroundActions();
@@ -828,12 +844,14 @@ function setRest(value){
     const exit=standAt(state.bench.garden?[[-2.13,0]]:[[-.7,2.4],[-1.4,2.4],[-.7,3.1],[-1.8,2.1]]);person.group.position.set(exit.x,0,exit.z);
     const petExit=standAt(state.bench.garden?[[-2.13,1.3]]:[[.8,2.4],[1.5,2.4],[.8,3.1],[1.8,2.1]]);petModel.group.position.set(petExit.x,0,petExit.z);
   }
+  $('rest-status').classList.remove('sunset-seat');
   stumpRest=stumpTime=0;state.rest=false;state.restPhase='idle';state.bench=null;seatProgress=0;state.target=null;route.length=0;marker.visible=false;
   person.group.position.y=0;petModel.group.position.y=0;petModel.root.rotation.x=0;
   $('rest').setAttribute('aria-pressed','false');$('rest').querySelector('span').textContent='잠깐 쉬기';$('rest-status').hidden=true;$('app').classList.remove('bench-mode','playground-spectating','plaza-rest');
   if(savedView){cameraYaw=savedView.yaw;cameraPitch=savedView.pitch;zoom=savedView.zoom;savedView=null;}
 }
 function beginBenchRest(selected=null){
+  garden.finish();
   endPetDiscovery();
   endPlayground();
   stopGroundActions();
@@ -848,11 +866,25 @@ function beginBenchRest(selected=null){
   $('rest-kicker').textContent=found.bench.stump?'그루터기로 가는 중':found.bench.garden?'정원으로 가는 중':'가까운 벤치로 가는 중';$('rest-message').textContent=`${found.bench.name}에서 함께 쉬어요`;$('rest-hint').textContent='산책길을 따라 친구와 함께 걸어가요.';
   toast(`가까운 ${found.bench.name}로 걸어가요.`);
 }
+function updateSunsetHint(){
+  $('rest-hint').textContent=state.evening
+    ? '등나무 조명이 켜졌어요.'
+    : '아래의 ‘노을 보기’를 누르면 등나무 조명이 켜져요.';
+}
 function sitOnBench(){
   state.target=null;route.length=0;marker.visible=false;state.rest=true;state.restPhase='seating';seatProgress=0;spectateYaw=spectatePitch=0;
   savedView={yaw:cameraYaw,pitch:cameraPitch,zoom};
   $('rest').querySelector('span').textContent='다시 걷기';$('app').classList.add('bench-mode');
   $('rest-kicker').textContent='함께 앉아 쉬는 시간';$('rest-message').textContent=`${togetherName()} 나란히, ${state.bench.name}`;$('rest-hint').textContent='다시 걷기를 누르면 산책으로 돌아가요.';
+  if(state.bench.sculpture){
+    $('rest-kicker').textContent='조각정원';
+    $('rest-hint').textContent='아래의 ‘사진 찍기’를 눌러 동상과 함께 찍어 봐요.';
+  }
+  if(state.bench===sunsetBench){
+    $('rest-kicker').textContent='노을 언덕 · 등나무 아래';
+    $('rest-status').classList.add('sunset-seat');
+    updateSunsetHint();
+  }
   if(state.bench.backless){
     $('app').classList.add('playground-spectating');
     $('rest-kicker').textContent='운동장 구경하기';
@@ -890,6 +922,7 @@ $('petting').addEventListener('click',()=>{
 });
 $('daylight').addEventListener('click',()=>{
   state.evening=!state.evening;$('daylight').setAttribute('aria-pressed',String(state.evening));$('daylight').querySelector('span').textContent=state.evening?'햇살 보기':'노을 보기';
+  if(state.rest&&state.bench===sunsetBench)return updateSunsetHint();
   toast(state.evening?'따뜻한 노을이 공원에 내려앉아요.':'포근한 오후의 햇살이 돌아왔어요.');
 });
 
@@ -954,6 +987,7 @@ const keys=new Set(),movementKeys=['w','a','s','d','arrowup','arrowleft','arrowd
 addEventListener('keydown',event=>{
   if($('stage-choice').open||boatRide.active()||event.target instanceof HTMLInputElement||!state.started||photos.active()||picnic.active()||$('cafe-dialog').open||$('snack-dialog').open||$('playground-booth').open||$('big-map').open||eventScene.busy())return;
   const key=event.key.toLowerCase();
+  if(garden.active&&key==='escape'){garden.finish();return;}
   if(playground.active()&&key==='escape'){event.preventDefault();endPlayground();return;}
   if(petDiscovery&&key==='escape'){event.preventDefault();endPetDiscovery();return;}
   if(petDiscovery&&event.repeat&&movementKeys.includes(key)){event.preventDefault();return;}
@@ -1006,7 +1040,7 @@ renderer.domElement.addEventListener('pointermove',event=>{
   }
   if(!drag)return;
   if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>5)drag.moved=true;
-  if(drag.moved&&(state.bench?.backless||state.bench?.garden)&&state.restPhase!=='idle'&&state.restPhase!=='walking'){
+  if(drag.moved&&(state.bench?.backless||state.bench?.garden||cafeDrinking)&&state.restPhase!=='idle'&&state.restPhase!=='walking'){
     spectateYaw-=(event.clientX-drag.lastX)*.004;spectatePitch=clamp(spectatePitch+(event.clientY-drag.lastY)*.002,-.2,.4);
   }else if(drag.moved){cameraYaw-=(event.clientX-drag.lastX)*.004;cameraPitch=clamp(cameraPitch+(event.clientY-drag.lastY)*.002,.4,1.1);}
   drag.lastX=event.clientX;drag.lastY=event.clientY;
@@ -1023,7 +1057,12 @@ renderer.domElement.addEventListener('pointerup',event=>{
   if(drag&&!drag.moved&&state.started){
     const rect=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
     raycaster.setFromCamera(pointer,camera);const point=new THREE.Vector3();
-    if(raycaster.intersectObject(forestCafe.menuHit,false).length){openCafeMenu();drag=null;return;}
+    if(state.restPhase==='idle'&&!petDiscovery&&(nearbySculpture()||distanceTo(sculptureBench)<9)){
+      const exhibit=garden.pick(raycaster);
+      if(exhibit===sculptureBench){beginBenchRest(exhibit);drag=null;return;}
+      if(exhibit&&nearbySculpture()){imitate(exhibit);drag=null;return;}
+    }
+    if(forestCafe.menuHits.some(hit=>hit.parent.visible&&raycaster.intersectObject(hit,false).length)){openCafeMenu();drag=null;return;}
     if(raycaster.intersectObject(forestCafe.basketHit,false).length){openSnackBasket();drag=null;return;}
     const mat=picnicSpots.find(spot=>raycaster.intersectObject(spot.folded,true).length);
     if(mat){
@@ -1063,7 +1102,7 @@ joystick.addEventListener('pointermove',event=>{if(joystick.hasPointerCapture(ev
 
 function inPond(x,z){return inWater(x,z);}
 function validPosition(x,z){return insidePark(x,z)&&!inPond(x,z)&&!inCafeBuilding(x,z)&&!cafeFurnitureBlocked(x,z)&&!playgroundBlocked(x,z)&&!obstacles.some(o=>{
-  if(o.bench){const dx=x-o.x,dz=z-o.z,c=Math.cos(o.bench.rotation),s=Math.sin(o.bench.rotation);return Math.abs(dx*c-dz*s)<2.5&&Math.abs(dx*s+dz*c)<.98;}
+  if(o.bench){const dx=x-o.x,dz=z-o.z,c=Math.cos(o.bench.rotation),s=Math.sin(o.bench.rotation);return Math.abs(dx*c-dz*s)<(o.bench.sculpture?3.2:2.5)&&Math.abs(dx*s+dz*c)<.98;}
   return (x-o.x)**2+(z-o.z)**2<(o.r+.3)**2;
 });}
 const route=[];let blockedTime=0;
@@ -1116,7 +1155,8 @@ function drawMap(ctx=mapContext,scale=mapScale){
     ctx.fillStyle=h===sunsetHill?'#e1ca94':h===companionHill?'#b1c998':'#89c4c1';
     ctx.beginPath();ctx.arc(h.x,h.z,h.r,0,Math.PI*2);ctx.fill();
   }
-  ctx.fillStyle='#798b6c';ctx.fillRect(companionHill.x-1,companionHill.z-1,2,2);
+  ctx.fillStyle='#798b6c';ctx.fillRect(sculptureBench.x-3,sculptureBench.z-.55,6,1.1);
+  for(const s of sculptures){ctx.beginPath();ctx.arc(s.x,s.z,s.r,0,Math.PI*2);ctx.fill();}
   ctx.strokeStyle='#fff9e8';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(fountainSite.x,fountainSite.z,2,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle='#fbf5df';ctx.lineCap='round';ctx.lineJoin='round';
   for(const {points,r} of roadBands){
@@ -1163,7 +1203,7 @@ function drawMap(ctx=mapContext,scale=mapScale){
   ctx.fillStyle='#fdfdf1';ctx.beginPath();ctx.arc(p.x,p.z,small?11:phone?3.2:2.4,0,6.28);ctx.fill();ctx.fillStyle=phone?'#cf5a2e':'#637e4e';ctx.beginPath();ctx.arc(p.x,p.z,small?7.6:phone?2.1:1.4,0,6.28);ctx.fill();ctx.restore();
 }
 const discoveries=[{id:'pond',x:-7,z:-3,r:10,name:'연꽃 연못',message:'물결을 바라보니 마음도 잔잔해져요.'},{id:'flowers',x:10,z:-3,r:6,name:'바람 꽃밭',message:'꽃향기에 친구도 잠깐 발걸음을 멈춰요.'},{id:'bench',x:9,z:10,r:3.7,name:'햇살 쉼터',message:'따뜻한 햇살 아래, 잠깐 쉬어갈까요?'},{id:'birch',...birchGrove,r:9,name:'자작나무 숲길',message:'하얀 나무 사이로 바람이 속삭여요.'},{id:'picnic',x:picnicZone.x,z:picnicZone.z,r:12,name:'만남의 광장',message:'나무로 둘러싸인 광장에서 잠깐 쉬어가요.'},{id:'sunset',...sunsetHill,r:10,name:'노을 언덕',message:'넓은 하늘과 따뜻한 노을이 반겨요.'},{id:'meadow',x:-30,z:20,r:9,name:'들꽃 오솔길',message:'구불구불한 길에서 작은 꽃을 만나요.'}];
-discoveries.push({id:'lake',x:3,z:-30,r:13,name:'오리배 호수',message:'물 위를 둥둥 떠다니는 오리배를 만났어요.'},{id:'statue',...companionHill,r:10,name:'동행의 언덕',message:'언덕 위 강아지와 고양이 조각이 반겨줘요.'},{id:'gazebo',x:-32,z:-23,r:6,name:'숲정자',message:'나무 그늘 아래 오래 머물러도 좋아요.'},{id:'fountain',...fountainSite,r:10,name:'물빛 분수',message:'정원의 작은 물방울이 반짝여요.'});
+discoveries.push({id:'lake',x:3,z:-30,r:13,name:'오리배 호수',message:'물 위를 둥둥 떠다니는 오리배를 만났어요.'},{id:'statue',...companionHill,r:10,name:'조각정원',message:'동상 곁에서 친구와 포즈를 따라 해 봐요.'},{id:'gazebo',x:-32,z:-23,r:6,name:'숲정자',message:'나무 그늘 아래 오래 머물러도 좋아요.'},{id:'fountain',...fountainSite,r:10,name:'물빛 분수',message:'정원의 작은 물방울이 반짝여요.'});
 function checkDiscoveries(){
   const p=person.group.position;let location='초록 산책길';
   if(p.z>20)location='작은 숲의 입구';
@@ -1184,7 +1224,7 @@ function checkDiscoveries(){
 // The large map: the minimap drawing at full size, with a real button for every place.
 const bigMap=$('big-map'),bigMapCanvas=$('big-map-canvas'),bigMapContext=bigMapCanvas.getContext('2d');
 const bigMapScale=Math.min((bigMapCanvas.width-24)/(Math.max(...xs)-Math.min(...xs)),(bigMapCanvas.height-24)/(Math.max(...zs)-Math.min(...zs)));
-const placeLabels={pond:'연못',flowers:'꽃밭',bench:'쉼터',birch:'자작나무 숲',picnic:'소풍 무대',sunset:'노을 언덕',meadow:'들꽃길',lake:'오리배 호수',statue:'동행의 언덕',gazebo:'숲정자',fountain:'분수'};
+const placeLabels={pond:'연못',flowers:'꽃밭',bench:'쉼터',birch:'자작나무 숲',picnic:'소풍 무대',sunset:'노을 언덕',meadow:'들꽃길',lake:'오리배 호수',statue:'조각정원',gazebo:'숲정자',fountain:'분수'};
 // Labels of places that sit close together lean away from each other.
 const placeAnchors={'솔바람터':'left','숲섬 쉼터':'island-mat','숲섬':'down-right',lake:'lake',fountain:'up',birch:'left',gazebo:'right',sunset:'down',statue:'up',pond:'left',flowers:'flower','수국 뜰':'up-left','정원 잔디밭':'up','꽃그늘터':'right'};
 function walkToPlace(x,z,reach,name){
@@ -1204,11 +1244,13 @@ function walkToPlace(x,z,reach,name){
   const finalConsonant=(name.charCodeAt(name.length-1)-0xac00)%28;
   toast(name+(finalConsonant&&finalConsonant!==8?'으로':'로')+' 걸어가요.');
 }
+// Every place with something to do carries a small mark before its name.
+const playMarks={statue:'📸',lake:'🦆',picnic:'🎵'};
 const bigMapPlaces=[
-  {kind:'facility',label:'피크닉 정원',name:'피크닉 정원',x:32,z:60,go:()=>walkToPlace(29,60,1,'피크닉 정원')},
+  {kind:'facility',label:'🧺 피크닉 정원',name:'피크닉 정원',x:32,z:60,go:()=>walkToPlace(29,60,1,'피크닉 정원')},
   {kind:'spot',label:'구름다리',name:'구름다리',x:27,z:-30,go:()=>walkToPlace(26.5,-30.5,1.3,'구름다리')},
   {kind:'spot',label:'숲섬',name:'숲섬',x:16,z:-46,go:()=>walkToPlace(16,-46,2.5,'숲섬')},
-  ...discoveries.map(d=>({id:d.id,kind:'place',play:d.id==='lake'||d.id==='picnic',label:placeLabels[d.id],name:d.id==='picnic'?'소풍 무대, 만남의 광장':d.name,x:d.x,z:d.id==='picnic'?50.5:d.z,go:()=>d.id==='lake'?walkToPlace(lakeJetty.x,-22,1,'오리배 선착장'):d.id==='picnic'?walkToPlace(stageEntry.x,stageEntry.z-1.2,1.6,'소풍 무대'):walkToPlace(d.x,d.z,d.r,d.name)})),
+  ...discoveries.map(d=>({id:d.id,kind:'place',play:d.id in playMarks,label:(playMarks[d.id]?playMarks[d.id]+' ':'')+placeLabels[d.id],name:d.id==='picnic'?'소풍 무대, 만남의 광장':d.name,x:d.x,z:d.id==='picnic'?50.5:d.z,go:()=>d.id==='statue'?walkToPlace(sculptureBench.x,sculptureBench.z+5.6,1.2,d.name):d.id==='sunset'?walkToPlace(d.x,d.z,3,d.name):d.id==='lake'?walkToPlace(lakeJetty.x,-22,1,'오리배 선착장'):d.id==='picnic'?walkToPlace(stageEntry.x,stageEntry.z-1.2,1.6,'소풍 무대'):walkToPlace(d.x,d.z,d.r,d.name)})),
   {kind:'facility',label:'☕ 숲속 카페',name:'숲속 카페',x:cafeBuilding.x,z:cafeBuilding.z,go:()=>walkToPlace(menuBoard.x,menuBoard.z,5,'숲속 카페')},
   {kind:'facility',label:'🐾 운동장',name:'반려동물 운동장',x:playgroundSite.x,z:playgroundSite.z,go:()=>walkToPlace(playgroundSigns.rent.x,playgroundSigns.rent.z,3.2,'운동장 장난감 대여소')},
   ...picnicSpots.map(spot=>({kind:'mat',label:spot.name,name:`${spot.name} 돗자리`,x:spot.x,z:spot.z,go:()=>walkToMat(spot)}))
@@ -1272,7 +1314,7 @@ function closeCafe(){if($('cafe-dialog').open)$('cafe-dialog').close();}
 function stopForInteraction(){setAuto(false);keys.clear();touchMove.set(0,0);setRest(false);state.petting=0;state.target=null;route.length=0;marker.visible=false;}
 function openCafeMenu(){
   if(!state.started)return;
-  if(Math.hypot(person.group.position.x-menuBoard.x,person.group.position.z-menuBoard.z)>9){toast('메뉴판 가까이로 걸어가 보세요.');return;}
+  if(distanceTo(cafeMenuAt(person.group.position))>=9){toast('메뉴판 가까이로 걸어가 보세요.');return;}
   stopForInteraction();updateCafeMenu();$('cafe-dialog').showModal();
 }
 $('cafe-board').addEventListener('click',openCafeMenu);
@@ -1314,22 +1356,46 @@ $('snack-feed').addEventListener('click',()=>{
   $('snack-dialog').close();stopForInteraction();beginRestRoute(snackSpot,approach,path);snackTrip=true;
   $('rest-kicker').textContent='친구에게 간식을 건네러 가는 중';$('rest-message').textContent='나눔 바구니 앞에서 만나요';$('rest-hint').textContent='발견 미션과 관계없이 간식을 나눌 수 있어요.';
 });
+function nearbySculpture(){
+  return state.started&&petModel.rigged&&!garden.active&&state.petting<=0?garden.nearby(person.group.position):null;
+}
+$('imitate').onclick=()=>imitate(nearbySculpture());
+function imitate(site){
+  if(!site||state.restPhase!=='idle'||petDiscovery)return;
+  stopForInteraction();garden.start(site);
+  toast(site.name+' · '+state.name+'의 포즈를 지켜봐요.');
+}
 function updateWorldInteractions(){
+  const sculpture=nearbySculpture();
   const mat=nearbyPicnicSpot();
   const rentPoint=!loan&&distanceTo(rentSign)<=playgroundReach?rentSign:null;
   const seat=nearbySpectatorBench();
+  const seatLabel=seat?.sculpture?'기념사진 벤치에 앉기':'앉기';
+  if($('playground-sit').textContent!==seatLabel){$('playground-sit').textContent=seatLabel;delete promptSizes['playground-sit'];}
   const water=distanceTo(playgroundWater)<3.6?playgroundWater:null;
   const plaza=nearbyPlazaSeat();
-  const prompts=[['stage-start',distanceTo(stageEntry)<4.6?stageEntry:null,2.2],['plaza-sit',plaza,1.12],['board-boat',canBoard()?lakeJetty:null,1.45],['cafe-board',menuBoard,2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.7],['playground-sit',seat,1.13],['playground-water',water,1.06]];
+  const prompts=[['imitate',sculpture,companionHill.height+2.67],['stage-start',distanceTo(stageEntry)<4.6?stageEntry:null,2.2],['plaza-sit',plaza,1.12],['board-boat',canBoard()?lakeJetty:null,1.45],['cafe-board',cafeMenuAt(person.group.position),2.7],['snack-basket',snackBasket,1.8],['picnic-spot',mat,.75],['playground-start',rentPoint,2.7],['playground-sit',seat,(seat?.sculpture?3.14:1.13)+(seat?.y??0)],['playground-water',water,1.06]];
   for(const [id,point,y] of prompts){
     if(!point){$(id).hidden=true;continue;}
     const el=$(id),near=Math.hypot(person.group.position.x-point.x,person.group.position.z-point.z)<9;
     const v=new THREE.Vector3(point.x,y,point.z).project(camera);
-    el.hidden=!state.started||!near||state.restPhase!=='idle'||petDiscovery||playground.active()||parkWaterElapsed!==null||playgroundTreatTime>0||$('cafe-dialog').open||$('snack-dialog').open||$('playground-booth').open||picnic.active()||Math.abs(v.x)>.9||Math.abs(v.y)>.9||v.z<-1||v.z>1;
+    // On narrow screens the board can sit outside the frame even at the counter.
+    if(id==='cafe-board'&&near&&(Math.abs(v.x)>.68||Math.abs(v.y)>.78)){
+      const counter=cafePoint(0,point===menuBoard?2:-2);
+      v.set(counter.x,2.2,counter.z).project(camera);
+      v.x=clamp(v.x,-.68,.68);v.y=clamp(v.y,-.45,.3);
+    }
+    el.hidden=!state.started||!!garden.active||!near||state.restPhase!=='idle'||petDiscovery||playground.active()||parkWaterElapsed!==null||playgroundTreatTime>0||$('cafe-dialog').open||$('snack-dialog').open||$('playground-booth').open||picnic.active()||Math.abs(v.x)>.9||Math.abs(v.y)>.9||v.z<-1||v.z>1;
     if(!el.hidden){
-      const left=(v.x+1)/2*innerWidth,top=(1-v.y)/2*innerHeight;
-      el.style.left=`${left}px`;el.style.top=`${top}px`;
       const size=promptSizes[id]??=[el.offsetWidth,el.offsetHeight];
+      const left=clamp((v.x+1)/2*innerWidth,size[0]/2+6,innerWidth-size[0]/2-6);
+      let top=(1-v.y)/2*innerHeight;
+      if(id==='playground-sit'&&sculpture){
+        for(const [l,t,r,b] of coverRects){
+          if(left+size[0]/2>l&&left-size[0]/2<r&&top>t&&top-size[1]-8<b)top=t-3;
+        }
+      }
+      el.style.left=left+'px';el.style.top=top+'px';
       coverRects.push([left-size[0]/2,top-size[1]-8,left+size[0]/2,top]);
     }
   }
@@ -1435,8 +1501,8 @@ function seatLayout(){
   if(bench.stump||bench.garden)return plazaSeat(bench);
   return {
     // The skinned walker's thighs are short: on a bench it sits nearer the front edge so its shins hang in front of the seat instead of inside it.
-    person:benchPoint(bench,cafeDrinking?-1.85:-.85,person.rigged&&!cafeDrinking&&!snackFeeding?.30:.02,snackFeeding?-.3:.12),
-    pet:benchPoint(bench,cafeDrinking?1.85:state.petting>0?.4:.95,.05,snackFeeding?0:.92),
+    person:benchPoint(bench,cafeDrinking?-1.85:bench.sculpture?-.6:-.85,person.rigged&&!cafeDrinking&&!snackFeeding?.30:.02,snackFeeding?-.3:.12),
+    pet:benchPoint(bench,cafeDrinking?1.85:bench.sculpture?.55:state.petting>0?.4:.95,.05,snackFeeding?0:.92),
     personYaw:bench.rotation+(cafeDrinking?Math.PI/2:0),
     petYaw:bench.rotation-(cafeDrinking||snackFeeding||state.petting>0?Math.PI/2:0)
   };
@@ -1564,6 +1630,7 @@ $('stage-choice').querySelector('form').onsubmit=event=>{
   if(!route.length){toast('무대 계단 앞으로 조금 더 가까이 와 주세요.');return;}
   const stage={x:8,y:0,z:51,name:'소풍 무대',rotation:Math.PI,stage:true,dance:mode==='dance'};
   show.start();
+  if(!eventScene.seen(state.style,'stage'))eventScene.prepare(state.style,'stage');
   $('petting').disabled=$('take-photo').disabled=true;
   beginRestRoute(stage,stageEntry,route);
   $('rest-kicker').textContent='무대로 가는 중';
@@ -1576,7 +1643,8 @@ function nearbyPlazaSeat(){
 $('plaza-sit').onclick=()=>{const b=nearbyPlazaSeat();if(b)beginBenchRest(b);};
 function nearbySpectatorBench(){
   // Every bench in the park, not only the playground's: the same bubble as the stumps and the garden tables.
-  return benches.reduce((nearest,bench)=>distanceTo(bench)<(nearest?distanceTo(nearest):3.5)?bench:nearest,null);
+  // The photo bench is longer and stands back from its statues, so it answers from further away.
+  return benches.reduce((nearest,bench)=>distanceTo(bench)<(bench.sculpture?5.2:3.5)&&(!nearest||distanceTo(bench)<distanceTo(nearest))?bench:nearest,null);
 }
 function stopGroundActions(){
   if(parkWaterElapsed!==null){
@@ -1940,7 +2008,7 @@ const saveMemory=()=>{try{localStorage.setItem(MEMORY_KEY,JSON.stringify(memory)
 let stepBase=0,stepStart=0,stepSeen=0,stepSaved=0,shadowTime=0,longAway=false,metBefore=false;
 function beginMemoryWalk(){
   const breed=state.style,now=Date.now();
-  memoryClock=0;fetchedBall=false;tourDone=false;shadowTime=0;
+  memoryClock=0;sunsetTime=0;fetchedBall=false;tourDone=false;shadowTime=0;
   metBefore=eventScene.seen(breed,'meet');
   longAway=memory.lastVisit>0&&now-memory.lastVisit>=LONG_AWAY_DAYS*864e5;
   memory.walks[breed]=(Number(memory.walks[breed])||0)+1;memory.lastVisit=now;
@@ -1958,12 +2026,12 @@ function updateMemoryScenes(dt){
   if(!state.started)return;
   memoryClock+=dt;
   wandTime=playground.active()?.cat?wandTime+dt:0;
-  sunsetTime=state.rest&&state.evening?sunsetTime+dt:0;
+  sunsetTime=watchingSunset(state,sunsetBench)?sunsetTime+dt:0;
   const breed=state.style,walked=stepBase+state.steps-stepStart;
   if(state.steps>stepSeen&&state.evening&&!state.rest)shadowTime+=dt;
   stepSeen=state.steps;
   if(memoryClock-stepSaved>5){stepSaved=memoryClock;memory.steps[breed]=Math.floor(walked);saveMemory();}
-  if(eventScene.busy()||petDiscovery)return;
+  if(eventScene.busy()||garden.active||petDiscovery||state.bench?.stage)return;
   if(memoryClock>1.2){eventScene.autoPlay(breed,'meet');if(longAway&&metBefore)eventScene.autoPlay(breed,'back');}
   if(memoryClock>12&&eventScene.count('meet')>=12&&eventScene.count('all')===0)eventScene.autoPlay(breed,'all');
   if(memoryClock>20&&memory.walks[breed]>=PAL_WALKS)eventScene.autoPlay(breed,'pal');
@@ -1972,7 +2040,7 @@ function updateMemoryScenes(dt){
   if(shadowTime>6)eventScene.autoPlay(breed,'shadow');
   if(fetchedBall)eventScene.autoPlay(breed,'fetch',undefined,memoryOpen);
   if(wandTime>4&&handsFree())eventScene.autoPlay(breed,'wand',undefined,()=>memoryOpen()&&handsFree());
-  if(sunsetTime>1.6&&!state.bench?.stage)eventScene.autoPlay(breed,'sunset',undefined,memoryOpen);
+  if(sunsetTime>=4)eventScene.autoPlay(breed,'sunset',()=>watchingSunset(state,sunsetBench),memoryOpen);
   if(tourDone)eventScene.autoPlay(breed,'tour');
 }
 
@@ -2064,6 +2132,7 @@ function animate(now){
   life(dt,lakeTime,state.evening,person.group.position,petModel.group.position);
   ducks.update(dt,lakeTime,[rideBoat.position]);
   boatRide.ambient(dt,lakeTime);
+  hillView.vista.visible=false;
   if(boatRide.render(dt))return;
   if($('photo-album').open||picnic.render(now,dt)||photos.render(now,dt)){
     treeFade.reset();
@@ -2087,6 +2156,8 @@ function animate(now){
     if(!eventScene.busy())petDiscovery.elapsed+=dt;
     if(petDiscovery.elapsed>=(petDiscovery.cat?catEnd:dogEnd))endPetDiscovery();
   }
+  if(state.petting>0||bagWater||!state.started)garden.finish();
+  garden.advance(dt,petModel);
   updateDiscoveryScene();
   updateMemoryScenes(dt);
   if(sipTime>0)sipTime=Math.max(0,sipTime-dt);
@@ -2104,7 +2175,7 @@ function animate(now){
   if(state.started){
     state.elapsed+=dt;
     let onPlannedLeg=false;
-    if(!state.rest&&!picnic.active()&&state.petting<=0&&!petDiscovery&&!play&&parkWaterElapsed===null&&!bagWater&&playgroundTreatTime===0&&!$('cafe-dialog').open&&!$('snack-dialog').open&&!boothDialog.open){
+    if(!garden.active&&!state.rest&&!picnic.active()&&state.petting<=0&&!petDiscovery&&!play&&parkWaterElapsed===null&&!bagWater&&playgroundTreatTime===0&&!$('cafe-dialog').open&&!$('snack-dialog').open&&!boothDialog.open){
       if(state.auto){
         let target=autoEntry.length?autoEntry[0]:trailSamples[autoEdge][autoIndex];
         if(Math.hypot(p.x-target.x,p.z-target.z)<(autoEntry.length?.02:.25)){if(autoEntry.length)autoEntry.shift();else advanceAutoTrail();target=autoEntry.length?autoEntry[0]:trailSamples[autoEdge][autoIndex];}
@@ -2149,10 +2220,17 @@ function animate(now){
   if(discovery?.cat)updateDiscoveryButterfly(discovery);
   discoveryView=reducedMotion?0:THREE.MathUtils.lerp(discoveryView,Number(Boolean(discovery)),1-Math.exp(-dt*3));
   const performancePose=state.rest&&state.bench?.stage?show.advance(dt,state.bench.dance,reducedMotion):null;
-  if(performancePose?.done){setRest(false);toast('친구와 함께한 공연을 마쳤어요!');return;}
+  // Both routines share one memory. Stay on stage until the picture closes.
+  if(performancePose?.finished&&!state.bench.finale){
+    const stage=state.bench;
+    stage.finale=true;
+    eventScene.autoPlay(state.style,'stage',()=>state.bench===stage,memoryOpen);
+  }
+  if(performancePose?.done&&!eventScene.busy()){setRest(false);toast('친구와 함께한 공연을 마쳤어요!');return;}
   const seated=state.restPhase==='seating'||state.restPhase==='seated';
+  const hillSeat=seated&&state.bench===sunsetBench;
   if(!seated)p.y=terrainHeight(p.x,p.z);
-  worldLabels.forEach(label=>label.visible=label===petLabel?!discovery&&!play&&!performancePose&&!(seated&&(state.bench.stump||state.bench.garden)):!seated&&!picnic.active());
+  worldLabels.forEach(label=>label.visible=garden.blend>.15?false:label===petLabel?!discovery&&!play&&!performancePose&&!hillSeat&&!(seated&&state.bench.sculpture)&&!(seated&&(state.bench.stump||state.bench.garden)):!seated&&!picnic.active());
   if(bridgeDeck(p.x,p.z,-1))bridgeLabel.visible=false;
   if(play){
     playgroundLabel.visible=false;
@@ -2161,7 +2239,6 @@ function animate(now){
     const rotation=person.group.rotation;
     rotation.y=THREE.MathUtils.lerp(rotation.y,angle+Math.round((rotation.y-angle)/(Math.PI*2))*Math.PI*2,1-Math.exp(-dt*7));
   }
-  forestCafe.menuHit.parent.visible=!snackFeeding;
   forestCafe.setPortrait(cafeDrinking?state.bench:null,snackFeeding);
   portraitOccluders.forEach(object=>{
     object.visible=portraitTreeVisible(object.position,seated?state.bench:null);
@@ -2181,7 +2258,8 @@ function animate(now){
   const side=state.petting>0?1.02:1.2,ahead=state.petting>0?.25:-.65;
   const petGoal=new THREE.Vector3(p.x+Math.cos(person.group.rotation.y)*side+Math.sin(person.group.rotation.y)*ahead,0,p.z-Math.sin(person.group.rotation.y)*side+Math.cos(person.group.rotation.y)*ahead);
   const strolling=!play&&parkWaterElapsed===null&&!bagWater&&!discovery&&!seated;
-  if(strolling)openSideFor(p,petGoal);
+  if(garden.active)petGoal.copy(garden.active.goal);
+  else if(strolling)openSideFor(p,petGoal);
   if(play)petGoal.copy(play.goal);
   if(parkWaterElapsed!==null){
     if(parkWaterRoute.length&&Math.hypot(petPos.x-parkWaterRoute[0].x,petPos.z-parkWaterRoute[0].z)<.25)parkWaterRoute.shift();
@@ -2211,7 +2289,7 @@ function animate(now){
   // and its legs are driven by the ground it actually covers. (A distance
   // threshold used to freeze the legs while it trotted along just inside it.)
   temp.copy(petGoal).sub(petPos);temp.y=0;const distance=temp.length(),petFromX=petPos.x,petFromZ=petPos.z;
-  if(seated||(distance<.03&&velocity.lengthSq()<1e-8))petFollowing=false;else if(distance>.3)petFollowing=true;
+  if(seated||(distance<.03&&velocity.lengthSq()<1e-8))petFollowing=false;else if(distance>(garden.active?.04:.3))petFollowing=true;
   if(petFollowing){
     temp.normalize();const speed=play?(play.cat?2.7:4.4):discovery?2.8:distance>4?4.8:3.2;
     const step=Math.min(distance,dt*speed),nx=petPos.x+temp.x*step,nz=petPos.z+temp.z*step;
@@ -2304,7 +2382,8 @@ function animate(now){
       petModel.body.scale.y-=.04*stumpRest;
     }
   }
-  if(petModel.rigged)petModel.animate(dt,{seated:seated&&!performancePose&&stumpRest<.01,picnicRest:stumpRest,stride:performancePose?Math.abs(performancePose.step):petStride,speed:petSpeed,petting:state.petting>0,drinking:waterBlend>.3,eating:chewing,reach:petReach,reachBlend:toyGaze ? .65 : Math.max(waterBlend,sniffBlend*.85)});
+  if(petModel.rigged)petModel.animate(dt,{pose:garden.active?.arrived?garden.active:null,seated:seated&&!performancePose&&stumpRest<.01,picnicRest:stumpRest,stride:performancePose?Math.abs(performancePose.step):petStride,speed:petSpeed,petting:state.petting>0,drinking:waterBlend>.3,eating:chewing,reach:petReach,reachBlend:toyGaze ? .65 : Math.max(waterBlend,sniffBlend*.85)});
+  garden.decorate(petModel,seated?state.bench:null);
   poseArms(walking,seated&&!performancePose,t,dt,performancePose?.wrists,seated&&!performancePose,play?.wrist);
   if(performancePose)person.face?.(performancePose.finished?'happy':'laugh');
   if(play){
@@ -2360,15 +2439,22 @@ function animate(now){
   const spectating=seated&&state.bench.backless;
   if(seated){
     // Turned away from the field, the view centres nearer the bench so the walker stays in frame.
-    const center=performancePose?{x:8,y:2.85,z:51.6}:benchPoint(state.bench,0,state.bench.stump?.5+3.45*Math.max(0,Math.cos(spectateYaw)):spectating?.9+1.1*Math.max(0,Math.cos(spectateYaw)):0,state.bench.stump?2.65:state.bench.garden?1.65:spectating?1.45:1.18);
+    const center=hillSeat?benchPoint(sunsetBench,.56,0,3.16):performancePose?{x:8,y:2.85,z:51.6}:benchPoint(state.bench,0,state.bench.stump?.5+3.45*Math.max(0,Math.cos(spectateYaw)):spectating?.9+1.1*Math.max(0,Math.cos(spectateYaw)):0,state.bench.stump?2.65:state.bench.garden?1.65:spectating?1.45:1.18);
     focus.lerp(new THREE.Vector3(center.x,center.y,center.z),restBlend);
   }
   // The slow follow trails about 1.4 m behind a walk, which is a third of a phone's half width.
+  const poseView=garden.blend;
+  $('app').classList.toggle('imitating',poseView>.1);
+  if(poseView>0)focus.lerp(garden.focus,poseView);
   const pairView=followPair?1-Math.max(restBlend,playView,discoveryView):0;
   cameraFocus.lerp(focus,1-Math.exp(-dt*(state.started?2+6*pairView:.5)));
-  const desiredYaw=seated?state.bench.rotation+(spectating?Math.PI+spectateYaw:state.bench.garden?-.3+spectateYaw:0):cameraYaw;
-  const targetYaw=cameraYaw+((desiredYaw-cameraYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*restBlend;
-  const pitch=THREE.MathUtils.lerp(THREE.MathUtils.lerp(cameraPitch,.5,discoveryView),spectating ? (state.bench.stump?.36:.64)+spectatePitch : seated&&state.bench.garden?clamp(.215+spectatePitch,.1,.36):.12,restBlend);
+  // Keep the open counter behind rear tables while retaining a side view of both chairs.
+  const cafeSeat=cafeDrinking&&cafeLocal(state.bench.x,state.bench.z);
+  const rearAngle=cafeSeat&&cafeSeat.z<0?Math.PI-clamp(Math.atan2(cafeSeat.x,-cafeSeat.z),-.24,.24):0;
+  const desiredYaw=hillSeat?sunsetBench.rotation+Math.PI:cafeDrinking ? state.bench.rotation+spectateYaw+rearAngle : seated?state.bench.rotation+(spectating?Math.PI+spectateYaw:state.bench.garden?-.3+spectateYaw:0):cameraYaw;
+  const normalYaw=cameraYaw+((desiredYaw-cameraYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*restBlend;
+  const targetYaw=normalYaw+Math.atan2(-Math.sin(normalYaw),Math.cos(normalYaw))*poseView;
+  const pitch=THREE.MathUtils.lerp(THREE.MathUtils.lerp(cameraPitch,.5,discoveryView)+(.22-cameraPitch)*poseView,hillSeat ? .18 : spectating ? (state.bench.stump?.36:.64)+spectatePitch : cafeDrinking?clamp(.14+spectatePitch,.08,.45):seated&&state.bench.garden?clamp(.215+spectatePitch,.1,.36):.12,restBlend);
   const viewSin=Math.sin(targetYaw),viewCos=Math.cos(targetYaw);
   if(play){
     // Use the same temporary foreground hiding as bench portraits.
@@ -2390,18 +2476,19 @@ function animate(now){
     lamp.visible=!(discovery||play)||depth<.2||depth>4.5||Math.abs(dx*viewCos-dz*viewSin)>.75;
   }
   const radius=67;camera.position.set(cameraFocus.x+viewSin*Math.cos(pitch)*radius,cameraFocus.y+Math.sin(pitch)*radius,cameraFocus.z+viewCos*Math.cos(pitch)*radius);camera.lookAt(cameraFocus);
-  camera.near=THREE.MathUtils.lerp(.1,radius-(seated&&state.bench.garden?5:seated&&state.bench.stump?23:9),spectating&&!state.bench.stump?0:restBlend);
+  camera.near=THREE.MathUtils.lerp(.1,radius-(state.bench?.sculpture?2.1:hillSeat?14:cafeDrinking?4.5:seated&&state.bench.garden?5:seated&&state.bench.stump?23:9),spectating&&!state.bench.stump?0:restBlend);
   const normalView=state.started?(innerWidth<760?28:34):(innerWidth<760?65:82);
   const aspect=innerWidth/innerHeight;
-  const portraitView=performancePose?Math.max(8,8/aspect):seated&&state.bench.stump?Math.max(13.6,12.5/aspect):seated&&state.bench.garden?Math.max(6.2,5/aspect):spectating?Math.max(19,17/aspect):snackFeeding?(innerWidth<760?7:6):cafeDrinking?(innerWidth<760?11:10):innerWidth<760?12:9;
+  const portraitView=seated&&state.bench.sculpture?Math.max(6.6,7.2/aspect):hillSeat?Math.max(12.4,11.8/aspect):performancePose?Math.max(8,8/aspect):seated&&state.bench.stump?Math.max(13.6,12.5/aspect):seated&&state.bench.garden?Math.max(6.2,5/aspect):spectating?Math.max(19,17/aspect):snackFeeding?(innerWidth<760?7:6):cafeDrinking?Math.max(9,5.25/aspect):innerWidth<760?12:9;
   const discoverySize=THREE.MathUtils.lerp(normalView,innerWidth<760?14:12,discoveryView);
   const playSize=Math.max(play?.cat?13:26,(play?.cat?10:34)/aspect);
   const sceneView=THREE.MathUtils.lerp(discoverySize,playSize,playView);
-  const view=THREE.MathUtils.lerp(sceneView,portraitView,restBlend);
-  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom*(1-.3*bridgeView),1,Math.max(restBlend,discoveryView,playView));
+  const view=THREE.MathUtils.lerp(THREE.MathUtils.lerp(sceneView,portraitView,restBlend),Math.max(4.65,5.25/aspect),poseView);
+  camera.near=THREE.MathUtils.lerp(camera.near,radius-2.05,poseView);
+  camera.left=-view*aspect/2;camera.right=view*aspect/2;camera.top=view/2;camera.bottom=-view/2;camera.zoom=THREE.MathUtils.lerp(zoom*(1-.3*bridgeView),1,Math.max(restBlend,discoveryView,playView,poseView));
   if(followPair){
     // Lean from the screen centre towards the open space under the top cards.
-    const shift=freeCenterOffset()/innerHeight*view/camera.zoom*(1-Math.max(restBlend,playView));
+    const shift=freeCenterOffset()/innerHeight*view/camera.zoom*(1-Math.max(restBlend,playView,poseView));
     camera.top+=shift;camera.bottom+=shift;
   }
   camera.updateProjectionMatrix();
@@ -2420,7 +2507,10 @@ function animate(now){
   camera.updateMatrixWorld();
   treeFadeTargets[0].set(p.x,p.y+1.1,p.z);treeFadeTargets[1].set(petPos.x,petPos.y+.6,petPos.z);
   treeFade.update(dt,treeFadeTargets,!seated||spectating);
+  hillView.update(dt,t,evening,hillSeat&&restBlend>.84,view/camera.zoom,renderer.domElement.height,camera,treeFadeTargets);
+  if(poseView>.64)person.group.visible=false;
   renderer.render(scene,camera);
+  if(poseView>.64)person.group.visible=true;
 }
 renderer.compile(scene,camera);
 // Only with ?rig=<id> (a model on trial): lets a check script follow the friend around.

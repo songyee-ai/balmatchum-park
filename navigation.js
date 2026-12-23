@@ -1,4 +1,4 @@
-import {bridgeDeck,bridgePoint,island,insidePark} from './park-data.js?v=20261215-hills';
+import {bridgeDeck,bridgePoint,island,insidePark} from './park-data.js?v=20261223-garden';
 
 // Route through both landings instead of letting a grid diagonal graze a railing.
 // A single straight segment between landings keeps both companions on the deck.

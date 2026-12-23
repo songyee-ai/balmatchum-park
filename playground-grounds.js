@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {fieldWorld,playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261215-hills';
+import {fieldWorld,playgroundSite as site,playgroundBooth as booth,playgroundSigns,playgroundWater as station,playgroundObstacles,terrainHeight} from './park-data.js?v=20261223-garden';
 
 // A chalkboard stand built and lettered like the cafe menu board (same frame, board
 // colour, type sizes and line positions), so the two read as one family of signs.

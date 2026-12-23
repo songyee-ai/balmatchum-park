@@ -118,13 +118,24 @@ export function playgroundViewCovered(x,z,canopy=2.2){
   });
 }
 export const sunsetHill={x:-71,z:-77,r:12,height:3.35,top:4.6};
-export const companionHill={x:44,z:36,r:13,height:2.5,top:6.4};
+export const companionHill={x:50,z:46,r:13,height:2.5,top:7.7};
+// The park's plants were scattered around the hill's first site and the three trails that reached it.
+// Scatter decisions keep reading these, so moving the hill does not reshuffle the rest of the park.
+export const landscapeHill={x:44,z:36,r:13};
+export const landscapeTrails={'hill-ho':[[23,-2],[29,7],[35,18],[39,31],[41,39],[47,42]],'hill-op':[[47,42],[39,48],[29,45],[23,37],[17,33]],'east-hill':[[61,13],[62,24],[57,34],[47,42]]};
+export const sculptureBench={x:52.2,z:41.6,y:2.5,id:'sculpture-bench',rotation:0,name:'기념사진 벤치',sculpture:true};
+export const sculptures=[
+  {kind:'butterfly',breed:'cat:cheese',name:'나비를 톡',x:48.9,z:44.5,r:.82,yaw:.62,spot:[50.72,44.02]},
+  {kind:'bow',breed:'dog:retriever',name:'놀자!',x:50.3,z:47.7,r:.93,yaw:.85,spot:[52.34,47.7]},
+  {kind:'paw',breed:'dog:corgi',name:'앞발 인사',x:56,z:44.3,r:.85,yaw:-.53,spot:[54.17,44.17]},
+  {kind:'nap',breed:'cat:russianblue',name:'꾸벅, 낮잠',x:54.3,z:47.5,r:.82,yaw:-.84,spot:[52.52,47.72]}
+];
 export const fountainSite={x:52,z:9,r:4.35};
 export const birchGrove={x:-57,z:-21};
 export const pergolaSite={x:sunsetHill.x,z:sunsetHill.z,rotation:.22};
 export const gazeboSite={x:-32,z:-23,rotation:-.25};
 export const trailCurve=points=>new CatmullRomCurve3(points.map(([x,z])=>new Vector3(x,0,z)),false,'centripetal');
-export const junctions={A:[0,20],B:[-13,17],C:[-23,7],D:[-21,-5],E:[-12,-16],F:[1,-19],G:[14,-13],H:[23,-2],I:[20,11],J:[9,18],K:[-28,-28],L:[-15,-43],M:[39,-22],N:[33,-14],O:[47,42],P:[17,33],Q:[-27,25],R:[-3,34],W:[1,7],T:[-30,36],U:[43,10],V:[19,44],Pine:[-15,-61],Clover:[-4,-68],Blossom:[20,-74],BirchFork:[-39,-30],Grove:[-57,-21],Sunset:[-77,-73],East:[61,13],LakeSouth:[-7,-22]};
+export const junctions={A:[0,20],B:[-13,17],C:[-23,7],D:[-21,-5],E:[-12,-16],F:[1,-19],G:[14,-13],H:[23,-2],I:[20,11],J:[9,18],K:[-28,-28],L:[-15,-43],M:[39,-22],N:[33,-14],O:[53,52],P:[17,33],Q:[-27,25],R:[-3,34],W:[1,7],T:[-30,36],U:[43,10],V:[19,44],Pine:[-15,-61],Clover:[-4,-68],Blossom:[20,-74],BirchFork:[-39,-30],Grove:[-57,-21],Sunset:[-77,-73],East:[61,13],LakeSouth:[-7,-22]};
 const trail=(id,name,from,to,middle=[])=>({id,name,from,to,points:[junctions[from],...middle,junctions[to]]});
 // Every end joins another trail. Outer loops, inner shortcuts, and a lake circuit
 // share exact junction coordinates rather than visually overlapping dead ends.
@@ -153,8 +164,8 @@ export const trails = [
   trail('picnic-mg','광장길','N','G',[[28,-12],[21,-10]]),
   trail('picnic-mn','수국 정원길','M','N',[[41,-18]]),
   trail('picnic-nh','수국 정원길','N','H',[[33,-7],[29,-2]]),
-  trail('hill-ho','조각상 언덕길','H','O',[[29,7],[35,18],[39,31],[41,39]]),
-  trail('hill-op','동행의 언덕길','O','P',[[39,48],[29,45],[23,37]]),
+  trail('hill-ho','조각상 언덕길','H','O',[[29,7],[35,18],[41,28],[45,41],[47,49]]),
+  trail('hill-op','조각정원 산책길','O','P',[[46,56.5],[38,51],[29,45],[23,37]]),
   trail('hill-pj','남쪽 잔디길','P','J',[[12,29],[12,23]]),
   trail('meadow-cq','들꽃 오솔길','C','Q',[[-32,9],[-36,17],[-32,23]]),
   trail('meadow-qb','들꽃 오솔길','Q','B',[[-21,23]]),
@@ -170,7 +181,7 @@ export const trails = [
   trail('garden-nu','수국 순환길','N','U',[[42,-8],[45,0]]),
   trail('east-shore','분수 바깥길','M','East',[[44,-15],[54,-11],[60,-5],[63,5]]),
   trail('east-garden','물빛 분수길','East','U',[[56,18],[49,18],[45,15]]),
-  trail('east-hill','동행 순환길','East','O',[[62,24],[57,34]]),
+  trail('east-hill','동행 순환길','East','O',[[63,23],[68,34],[63,44]]),
   trail('garden-ui','분수 정원길','U','I',[[34,13],[27,12]]),
   trail('picnic-rv','나눔 피크닉 순환길','R','V',[[-6,42],[-4,53],[5,56.9],[12,56.8],[23,54]]),
   trail('picnic-vp','나눔 피크닉 순환길','V','P',[[18,40],[17,36]]),
@@ -214,8 +225,8 @@ export const benchViews=[
   {x:52,z:-47,lookX:17,lookZ:-45,name:'오리배 벤치',view:'호수 동쪽에서 오리배'},
   {x:10,z:-21,lookX:3,lookZ:-30,name:'호수 데크 벤치',view:'호수 남쪽에서 선착장'},
   {x:7,z:-77,lookX:16,lookZ:-48,name:'북쪽 호수 벤치',view:'호수 북쪽에서 물가'},
-  {x:44,z:31.3,lookX:44,lookZ:36,name:'조각상 벤치',view:'동행 조각상'},
-  {x:49,z:34,lookX:44,lookZ:36,name:'언덕 전망 벤치',view:'동행 조각상과 언덕'},
+  {x:43.15,z:46,lookX:50,lookZ:46,name:'조각정원 벤치',view:'길 건너 조각정원'},
+  {x:46.27,z:51.74,lookX:50,lookZ:46,name:'언덕 전망 벤치',view:'길 건너 조각정원'},
   {x:51,z:2,lookX:52,lookZ:9,name:'수국 벤치',view:'길 안쪽에서 물빛 분수',reference:'020655',operation:'move',source:[36,-5]},
   {x:-8,z:26,lookX:-7,lookZ:-3,name:'느티나무 벤치',view:'나무 그늘에서 공원 중심'},
   {x:-14.58,z:36.06,rotation:2.719,lookX:-10.48,lookZ:26.94,name:'꽃그늘 벤치',view:'남쪽 숲 연결길',reference:'021521',operation:'move',source:[-23,33]},
@@ -238,7 +249,7 @@ export function plazaSeat(b){
 }
 
 export function reservedForPicnic(x,z){return (Math.abs(x-32)<5&&Math.abs(z-60)<7)||((x-picnicZone.x)/picnicZone.rx)**2+((z-picnicZone.z)/picnicZone.rz)**2<1;}
-export const landmarkColliders=[{x:companionHill.x,z:companionHill.z,r:1.36,name:'동행 조각상'},{...fountainSite,name:'분수'},...picnicTables.map(([x,z])=>({x,z,r:1.7,name:'피크닉 테이블'}))];
+export const landmarkColliders=[...sculptures,{...fountainSite,name:'분수'},...picnicTables.map(([x,z])=>({x,z,r:1.7,name:'피크닉 테이블'}))];
 // The twelve companions. Each has a rigged model in dist/models/<id>.glb (see rigged-pet.js);
 // the colours draw the choice icon and the simple stand-in shown while a model loads.
 export const petStyles={
@@ -284,7 +295,9 @@ export function benchAreaReserved(x,z,clearance=4){return benchConfigurations.so
 
 // Landscape is pinned to the reference scene, never regenerated around moved benches.
 export const landscapeBenchSites=[[11,11],[-17,3],[8,-12],[4.8,3.5],[-32,-17],[17,-25],[24,29],[-28,19],[-13,-29],[16,-31],[10,-21],[-1,-43],[27,17],[37,23],[36,-5],[-8,26],[-23,33],[-46,-12],[-30,-34],[5,33]];
-export function landscapeAreaReserved(x,z,clearance=4){return benchAreaReserved(x,z,clearance)||landscapeBenchSites.some(([bx,bz])=>Math.hypot(x-bx,z-bz)<Math.max(4,clearance));}
+// Benches on the statue hill are covered by the hill's own reservation.
+const landscapeBenches=benchConfigurations.filter(b=>Math.hypot(b[0]-companionHill.x,b[1]-companionHill.z)>companionHill.r);
+export function landscapeAreaReserved(x,z,clearance=4){return landscapeBenches.some(b=>Math.hypot(x-b[0],z-b[1])<Math.max(4,clearance))||landscapeBenchSites.some(([bx,bz])=>Math.hypot(x-bx,z-bz)<Math.max(4,clearance));}
 export const picnicMats=[
   [13,-47,'#e5b392','숲섬 쉼터'],
   [18,-16.15,'#b7b9cf','수국 뜰'],[37.5,-6,'#d3b7a6','정원 잔디밭'],

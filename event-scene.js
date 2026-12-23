@@ -18,12 +18,13 @@ const each = (breeds, file) => Object.fromEntries(breeds.map(id => [id, { still:
 // Scene id -> its name, caption and the pictures for each breed. A new scene
 // (a pond, a flower bed...) is one more entry here.
 export const eventScenes = {
-  sniff: { title: '젖은 낙엽 냄새', caption: '{subject} 젖은 낙엽 냄새에 푹 빠졌어요.', breeds: shots(dogs) },
+  sniff: { title: '킁킁, 좋은 냄새', caption: '{subject} 좋은 냄새를 찾아 코를 킁킁거려요.', breeds: shots(dogs) },
   butterfly: { title: '팔랑이는 나비', caption: '{subject} 팔랑이는 나비를 발견했어요.', breeds: shots(cats) },
   // Memory scenes: each is tied to something the walker does, not to a "!" discovery.
   meet: { title: '첫 만남', caption: '{subject} 반갑게 첫인사를 건네요.', breeds: each([...dogs, ...cats], id => `meet-${id}`) },
   fetch: { title: '첫 공놀이', caption: '{subject} 공을 물고 신나게 달려와요.', breeds: each(dogs, id => `play-${id}`) },
   wand: { title: '첫 낚싯대 놀이', caption: '{subject} 깃털을 꼭 붙잡았어요.', breeds: each(cats, id => `play-${id}`) },
+  stage: { title: '우리의 첫 무대', caption: '마지막 박자에 맞춰 {with} 하이파이브!', breeds: each([...dogs, ...cats], id => `stage-${id}`) },
   sunset: { title: '노을 나란히', caption: '{subject} 곁에 앉아 함께 노을을 바라봐요.', breeds: { ...each(dogs, () => 'sunset-dog'), ...each(cats, () => 'sunset-cat') } },
   tour: { title: '공원 한 바퀴', caption: '{subject} 공원 곳곳에 발자국을 남겼어요.', breeds: each([...dogs, ...cats], () => 'tour') },
   pal: { title: '단짝', caption: '{subject} 무릎에 턱을 올리고 기대어 쉬어요.', breeds: each([...dogs, ...cats], id => `pal-${id}`) },

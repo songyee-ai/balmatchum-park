@@ -52,6 +52,9 @@
 @media(max-width:760px){#playground-controls{bottom:102px}.play-ready .toast{bottom:175px}.playing .toast{bottom:205px}.playing #joystick{visibility:hidden}}
 
 /* Readability pass (2026-12-11): no text under 10px, darker secondary text, and solid backing behind the walk panel. */
+@media(min-width:760px){
+  #app.imitating .vignette{background:linear-gradient(90deg,#eff2e3 0%,rgba(239,242,227,.85) 21%,transparent 32%)}
+}
 .vignette{background:linear-gradient(90deg,rgba(239,242,227,.96) 0,rgba(239,242,227,.9) 20%,rgba(239,242,227,.45) 36%,rgba(239,242,227,.08) 52%,transparent 68%),linear-gradient(0deg,rgba(240,242,230,.45),transparent 20%)}
 .walk-stats,.visit-list{background:#fafbf2d9;border:1px solid #ffffffa6;border-radius:13px;backdrop-filter:blur(8px)}
 .walk-stats{margin:10px 0;padding:14px 17px}
@@ -461,6 +464,8 @@ a.primary[hidden]{display:none}
 @media(orientation:landscape) and (max-height:540px){
   #app .rest-status{top:10px;min-width:0;max-width:40%;padding:7px 14px}
   #app .rest-status :is(small,span){display:none}
+  #app .rest-status.sunset-seat strong{display:none}
+  #app .rest-status.sunset-seat #rest-hint{display:block;line-height:1.4;text-wrap:balance}
   #app .rest-status strong{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #app .toast,#app .toast.show,#app[class] .toast{top:auto;bottom:78px}
   #app #cafe-sip{bottom:76px}  /* The play box sits right above the tools as one row, leaving the lawn free to tap. */

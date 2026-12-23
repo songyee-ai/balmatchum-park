@@ -17,13 +17,13 @@
   <canvas id="park-map" aria-label="발맞춤 전체 지도. 북서쪽에 반려동물 운동장, 북쪽에 피크닉 자리 세 곳, 서쪽에 숲속 카페, 남쪽에 만남의 광장이 있습니다."></canvas>
   <script type="module">
     import {Vector3,CatmullRomCurve3} from './vendor/three.module.min.js';
-    import {boundary,northwestPlantings,trails,waterAreas,playgroundSite,playgroundApproach,playgroundPlaza,playgroundBooth,playgroundSigns,playgroundWater,playgroundHill,playgroundObstacles,playgroundBenches,picnicMats,southPath,stumps,picnicZone} from './park-data.js?v=20261217-plaza1';
+    import {boundary,northwestPlantings,trails,waterAreas,playgroundSite,playgroundApproach,playgroundPlaza,playgroundBooth,playgroundSigns,playgroundWater,playgroundHill,playgroundObstacles,playgroundBenches,picnicMats,southPath,stumps,picnicZone} from './park-data.js?v=20261223-garden';
     import {cafeBuilding} from './cafe-progress.js';
     const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
     const pathPoints=points=>new CatmullRomCurve3(points.map(([x,z])=>new Vector3(x,0,z)),false,'catmullrom',.2).getPoints(60);
     const paths=trails.map(({points})=>pathPoints(points));
     const approach=pathPoints(playgroundApproach);
-    const places=[['오리배 호수',3,-30],['연꽃 연못',-7,-3],['숲속 카페',cafeBuilding.x,cafeBuilding.z],['바람 꽃밭',10,-3],['물빛 분수',42,3],['숲정자',-30,36],['동행의 언덕',30,20],['피크닉 정원',32,60],['만남의 광장',picnicZone.x,picnicZone.z],['작은 숲의 입구',7.7,12.7]];
+    const places=[['오리배 호수',3,-30],['연꽃 연못',-7,-3],['숲속 카페',cafeBuilding.x,cafeBuilding.z],['바람 꽃밭',10,-3],['물빛 분수',42,3],['숲정자',-30,36],['조각정원',50,46],['피크닉 정원',32,60],['만남의 광장',picnicZone.x,picnicZone.z],['작은 숲의 입구',7.7,12.7]];
     const xs=boundary.map(p=>p.x),zs=boundary.map(p=>p.z);
     const xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs);
     function draw(){

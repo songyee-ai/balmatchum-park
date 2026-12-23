@@ -1,3 +1,4 @@
+import {createGardenPose,seatedPose,napBlend} from './garden-pose.js';
 import {supportJoints} from './joint-support.js';
 import {finish} from './surface-detail.js?v=20261216-coat2';
 // Rigged (skeleton-animated) pets loaded from GLB files made in Blender.
@@ -105,6 +106,7 @@ export function createRiggedPet(key){
   };
   // Fold each leg under its own hip height. The front elbows bend back and the paws reach forward.
   const cat=key.startsWith('cat:');
+  const gardenPose=createGardenPose(bones,root,cat);
   const jointHeight=name=>bones[name].getWorldPosition(new THREE.Vector3()).y;
   const foreThigh=jointHeight('frontUpper.L')-jointHeight('frontLower.L');
   const foreShin=jointHeight('frontLower.L')-jointHeight('frontPaw.L');
@@ -157,8 +159,10 @@ export function createRiggedPet(key){
   return {group,root,head,rigged:true,walkSpeed:actions.Walk?config.cycleDistance/actions.Walk.getClip().duration:0,legs:[spare(),spare(),spare(),spare()],tail:spare(),body:spare(),nibble:spare(),
     // state: seated, stride (0..1), speed (units per second), petting, drinking, eating,
     // reach (world point for the lips, or null) and reachBlend (0..1)
+    gardenPaw:gardenPose.paw,
     animate(dt,state){
-      play(state.eating?'Eat':state.seated?(state.petting?'SitPet':'SitIdle'):state.petting?'Pet':state.drinking?'Drink':state.stride>.25?'Walk':'Idle');
+      gardenPose.restore();
+      play(state.eating?'Eat':(state.seated||seatedPose(state.pose))?(state.petting?'SitPet':'SitIdle'):state.petting?'Pet':state.drinking?'Drink':state.stride>.25?'Walk':'Idle');
       // Steps keep pace with the ground actually covered, so the paws do not skate.
       if(actions.Walk)actions.Walk.timeScale=THREE.MathUtils.clamp(state.speed/(config.cycleDistance/actions.Walk.getClip().duration),.5,2.4);
       root.position.y=0;root.rotation.x=0;
@@ -166,7 +170,7 @@ export function createRiggedPet(key){
       if(picnicPosed)for(const joint of picnicJoints)joint.bone.quaternion.copy(joint.original);
       if(neckAdjusted)bones.neck.quaternion.copy(neckBase);
       mixer.update(dt);
-      const rest=THREE.MathUtils.clamp(state.picnicRest||0,0,1);
+      const rest=THREE.MathUtils.clamp(state.picnicRest||(!cat?napBlend(state.pose):0),0,1);
       picnicPosed=rest>0;
       if(picnicPosed){
         root.position.y=-restDrop*rest;
@@ -186,6 +190,7 @@ export function createRiggedPet(key){
         bones.neck.quaternion.multiply(rotation.setFromAxisAngle(neckAxis,-sit*fit[10]*.001));
       }
       if(state.reach&&state.reachBlend>0)reach(state.reach,Math.min(1,state.reachBlend));
+      if(state.pose)gardenPose.apply(state.pose);
       for(const support of supports)support();
       placeHead();
     },
